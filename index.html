@@ -1,361 +1,1275 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>InputChooser - Drag & Drop File Upload Plugin</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Highlight.js for code syntax -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
+    <title>InputChooser v1.0.2 — Smart Drag &amp; Drop File Upload Plugin</title>
+    <meta name="google-site-verification" content="j_lmfip1Lp2ztrj_6nf5o2Gd_WUvB_bj8Fm6sIKMeu8" />
+    <meta name="description"
+        content="InputChooser is a lightweight, zero-dependency JavaScript drag &amp; drop file upload plugin with previews, passport/signature auto-crop, math KB compression, px/mm/cm units, camera capture, and lazy AI face &amp; background removal.">
+    <meta name="keywords"
+        content="InputChooser, JavaScript file upload, drag and drop upload, image auto crop, image compression, camera capture, BlazeFace, SelfieSegmentation, avatar validation, signature detection">
+    <meta name="author" content="Rajesh Kumar Dhuriya">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="theme-color" content="#3b82f6">
+    <link rel="canonical" href="https://hinditutorpoint.github.io/inputchooser/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:site_name" content="InputChooser">
+    <meta property="og:title" content="InputChooser v1.0.2 — Smart Drag &amp; Drop File Upload Plugin">
+    <meta property="og:description"
+        content="Zero-dependency drag &amp; drop uploader with previews, passport/signature auto-crop, math KB compression, camera capture, and lazy AI face/background tools.">
+    <meta property="og:url" content="https://hinditutorpoint.github.io/inputchooser/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="InputChooser v1.0.2 — Smart Drag &amp; Drop File Upload Plugin">
+    <meta name="twitter:description"
+        content="Drag &amp; drop, camera capture, passport/signature auto-crop, compression, and lazy AI face/BG removal in one lightweight JS plugin.">
+    <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "name": "InputChooser",
+          "softwareVersion": "1.0.2",
+          "applicationCategory": "DeveloperApplication",
+          "operatingSystem": "Web",
+          "license": "https://opensource.org/licenses/MIT",
+          "codeRepository": "https://github.com/hinditutorpoint/inputchooser",
+          "author": {
+            "@type": "Person",
+            "name": "Rajesh Kumar Dhuriya",
+            "email": "hinditutorpoint@gmail.com"
+          },
+          "description": "Lightweight zero-dependency JavaScript drag & drop file upload plugin with previews, auto-crop, compression, camera capture, and lazy AI face/background tools."
+        }
+        </script>
+    <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Why are deleted preview files still submitted in an HTML form?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "InputChooser v1.0.2 maintains a per-dropzone file list and rebuilds input.files via new DataTransfer() on every add, crop, compress, rotate, or delete so form submission always sends the exact remaining processed files."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do I compress large mobile camera photos in the browser before upload?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Set data-compress to a KB target or math expression like data-compress=\"100*10+24\" with maintain-ratio=\"true\". InputChooser binary-searches quality and scales down proportionally before validation and upload."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does InputChooser support millimeter and centimeter dimensions for passport photos?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Set data-unit=\"mm\" or \"cm\" with data-dpi=\"300\". For example, crop-width=\"35\" and crop-height=\"45\" automatically convert to 413x531 pixels."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What happens if AI models (BlazeFace or MediaPipe) are offline?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "AI models load lazily only when data-ai=\"true\", data-ai-face=\"true\", or data-ai-bg=\"true\" is enabled. If offline or WebGL is unavailable, InputChooser falls back to its built-in zero-dependency canvas algorithms."
+              }
+            }
+          ]
+        }
+        </script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+        id="hljs-light">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"
+        id="hljs-dark" disabled>
     <style>
-        .documentation-section {
-            background-color: #f8f9fa;
+        :root {
+            --ic-doc-accent: #3b82f6;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            overflow-x: hidden;
+            font-size: 0.94rem;
+        }
+        .hero-section {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(16, 185, 129, 0.06));
+            border-bottom: 1px solid var(--bs-border-color);
+        }
+        .code-wrap {
+            position: relative;
+        }
+        .code-wrap pre {
+            margin-bottom: 0;
             border-radius: 0.5rem;
-            padding: 2rem;
-            margin-bottom: 2rem;
+            padding: 0.85rem 1rem;
+            font-size: 0.8rem;
+            max-height: 300px;
+            overflow: auto;
+            border: 1px solid var(--bs-border-color);
         }
-        .feature-icon {
-            font-size: 2rem;
-            margin-bottom: 1rem;
-            color: #0d6efd;
+        .copy-btn {
+            position: absolute;
+            top: 0.45rem;
+            right: 0.45rem;
+            z-index: 4;
+            font-size: 0.72rem;
+            padding: 0.2rem 0.5rem;
         }
-        .example-container {
-            border: 1px solid #dee2e6;
+        .event-log-box {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.76rem;
+            max-height: 320px;
+            overflow-y: auto;
+            background: var(--bs-tertiary-bg);
+            border: 1px solid var(--bs-border-color);
             border-radius: 0.5rem;
-            padding: 1.5rem;
-            margin-bottom: 2rem;
-            background-color: white;
+            padding: 0.65rem;
         }
-        .nav-tabs .nav-link.active {
-            font-weight: 600;
+        .event-log-item {
+            border-bottom: 1px dashed var(--bs-border-color);
+            padding: 0.3rem 0;
+            word-break: break-word;
         }
-        .attribute-table th {
-            white-space: nowrap;
+        .event-log-item:last-child {
+            border-bottom: none;
+        }
+        .go-top-btn {
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            z-index: 1030;
+            width: 2.6rem;
+            height: 2.6rem;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+        }
+        .nav-pills .nav-link {
+            font-size: 0.82rem;
+            padding: 0.38rem 0.72rem;
+        }
+        .table-compact td, .table-compact th {
+            padding: 0.45rem 0.6rem;
+            font-size: 0.82rem;
+            vertical-align: middle;
+        }
+        .dropzone-area {
+            margin: 0.25rem auto !important;
+        }
+        [x-cloak] {
+            display: none !important;
         }
     </style>
 </head>
-<body>
-    <div class="container py-5">
-        <header class="text-center mb-5">
-            <h1 class="display-4 fw-bold mb-3">InputChooser</h1>
-            <p class="lead">Lightweight JavaScript plugin for drag & drop file uploads with preview support</p>
-            <div class="d-flex justify-content-center gap-3 mt-4">
-                <a href="#installation" class="btn btn-primary btn-lg px-4">Get Started</a>
-                <a href="#examples" class="btn btn-outline-secondary btn-lg px-4">Examples</a>
-            </div>
-        </header>
+<body x-data="docsApp()">
+    <!-- Compact Sticky Navbar -->
+    <nav class="navbar navbar-expand-lg sticky-top bg-body-tertiary border-bottom py-2">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2 fs-6" href="#">
+                <i class="bi bi-cloud-arrow-up-fill text-primary fs-5"></i>
+                <span>InputChooser</span>
+                <span class="badge text-bg-primary">v1.0.2</span>
+            </a>
 
-        <div class="row mb-5">
-            <div class="col-md-10 mx-auto text-center">
-                <div class="alert alert-info">
-                    <strong>v1.0.1</strong> - Now with improved responsive previews and better mobile support
-                </div>
+            <div class="d-flex align-items-center gap-2 order-lg-3">
+                <a href="https://github.com/hinditutorpoint/inputchooser" target="_blank" rel="noopener"
+                    class="btn btn-sm btn-outline-secondary d-none d-sm-inline-flex align-items-center gap-1"
+                    title="Star on GitHub">
+                    <i class="bi bi-star-fill text-warning"></i> Star <span class="badge text-bg-secondary"
+                        x-text="stats.stars">0</span>
+                </a>
+                <a href="https://github.com/hinditutorpoint/inputchooser/fork" target="_blank" rel="noopener"
+                    class="btn btn-sm btn-outline-secondary d-none d-md-inline-flex align-items-center gap-1"
+                    title="Fork on GitHub">
+                    <i class="bi bi-diagram-2"></i> Fork <span class="badge text-bg-secondary"
+                        x-text="stats.forks">0</span>
+                </a>
+                <span
+                    class="badge text-bg-light border text-dark d-none d-lg-inline-flex align-items-center gap-1 py-1.5 px-2"
+                    title="Total CDN + Release Downloads">
+                    <i class="bi bi-download text-primary"></i> <span x-text="stats.downloads">0</span>
+                </span>
+                <button type="button" class="btn btn-sm btn-outline-secondary" @click="toggleTheme()"
+                    :aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+                    title="Toggle Light / Dark Theme">
+                    <i class="bi" :class="theme === 'dark' ? 'bi-sun-fill text-warning' : 'bi-moon-stars-fill'"></i>
+                </button>
+                <button class="navbar-toggler btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
             </div>
-        </div>
 
-        <section id="features" class="documentation-section">
-            <h2 class="text-center mb-4">✨ Key Features</h2>
-            <div class="row g-4">
-                <div class="col-md-4">
-                    <div class="text-center p-3 h-100">
-                        <div class="feature-icon">📂</div>
-                        <h4>Drag & Drop</h4>
-                        <p>Intuitive drag and drop interface with visual feedback</p>
+            <div class="collapse navbar-collapse order-lg-2" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 small fw-semibold">
+                    <li class="nav-item"><a class="nav-link" href="#benefits">Why Use</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#playground">Playground</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#examples">Live Demos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#attributes">Attributes</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#events">Events &amp; API</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#solutions">Problems &amp; Solutions</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#support">Support</a></li>
+                </ul>
+            </div>
+            </div>
+    </nav>
+    
+    <!-- Compact Hero -->
+    <header class="hero-section py-4">
+        <div class="container">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-8">
+                    <div class="d-flex flex-wrap gap-1 mb-2">
+                        <span class="badge text-bg-secondary"><i class="bi bi-lightning-charge"></i> Zero-Dependency</span>
+                        <span class="badge text-bg-success"><i class="bi bi-cpu"></i> Lazy AI (BlazeFace + MediaPipe)</span>
+                        <span class="badge text-bg-info text-dark"><i class="bi bi-aspect-ratio"></i> Auto-Crop &amp;
+                            Compress</span>
+                        <span class="badge text-bg-primary"><i class="bi bi-camera"></i> Camera Capture</span>
                     </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="text-center p-3 h-100">
-                        <div class="feature-icon">📸</div>
-                        <h4>File Previews</h4>
-                        <p>Preview images, videos, and documents before upload</p>
+                    <h1 class="h2 fw-bold mb-2">Smart Drag, Drop, Crop, Compress &amp; AI File Uploader</h1>
+                    <p class="text-body-secondary mb-3">
+                        One lightweight JS plugin for drag &amp; drop, clipboard paste, camera capture, passport/signature auto-crop,
+                        safe math KB compression, <code>px|mm|cm</code> units, AI face/BG removal, and real XHR batch progress.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="#playground" class="btn btn-primary btn-sm px-3"><i class="bi bi-play-fill"></i> Try Live Playground</a>
+                        <a href="#install" class="btn btn-outline-secondary btn-sm px-3"><i class="bi bi-download"></i> Quick Install</a>
+                        <a href="https://github.com/hinditutorpoint/inputchooser" target="_blank" rel="noopener"
+                            class="btn btn-outline-dark btn-sm px-3" :class="theme === 'dark' ? 'btn-outline-light' : 'btn-outline-dark'">
+                            <i class="bi bi-github"></i> GitHub Repo
+                        </a>
                     </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="text-center p-3 h-100">
-                        <div class="feature-icon">🛠️</div>
-                        <h4>Customizable</h4>
-                        <p>Control file types, sizes, and dimensions with data attributes</p>
                     </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="text-center p-3 h-100">
-                        <div class="feature-icon">📱</div>
-                        <h4>Responsive</h4>
-                        <p>Works perfectly on all device sizes</p>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="text-center p-3 h-100">
-                        <div class="feature-icon">⚡</div>
-                        <h4>Lightweight</h4>
-                        <p>No dependencies - just 12KB minified</p>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="text-center p-3 h-100">
-                        <div class="feature-icon">🎨</div>
-                        <h4>Auto-styled</h4>
-                        <p>No separate CSS required</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="installation" class="documentation-section">
-            <h2 class="mb-4">📥 Installation</h2>
-            
-            <div class="mb-4">
-                <h4>Using CDN</h4>
-                <pre><code class="language-html">&lt;script src="https://cdn.jsdelivr.net/gh/hinditutorpoint/inputchooser@latest/InputChooser.min.js"&gt;&lt;/script&gt;</code></pre>
-            </div>
-            
-            <div class="mb-4">
-                <h4>Using NPM</h4>
-                <pre><code class="language-bash">npm install inputchooser</code></pre>
-            </div>
-            
-            <div>
-                <h4>Manual Download</h4>
-                <p>Download the <a href="https://github.com/hinditutorpoint/inputchooser/releases" target="_blank">latest release</a> and include the script:</p>
-                <pre><code class="language-html">&lt;script src="path/to/InputChooser.js"&gt;&lt;/script&gt;</code></pre>
-            </div>
-        </section>
-
-        <section id="usage" class="documentation-section">
-            <h2 class="mb-4">🚀 Basic Usage</h2>
-            
-            <div class="mb-4">
-                <h4>HTML Setup</h4>
-                <pre><code class="language-html">&lt;div class="dropzone-area" 
-    data-name="file_upload" 
-    data-size="1024" 
-    data-type="image/*"&gt;
-&lt;/div&gt;</code></pre>
-            </div>
-            
-            <div class="mb-4">
-                <h4>JavaScript Initialization</h4>
-                <pre><code class="language-javascript">document.addEventListener("DOMContentLoaded", function() {
-    new InputChooser(".dropzone-area");
-});</code></pre>
-            </div>
-            
-            <div class="example-container">
-                <h5 class="mb-3">Live Example</h5>
-                <div class="dropzone-area" 
-                    data-name="example1" 
-                    data-size="500" 
-                    data-type="image/*">
-                </div>
-            </div>
-        </section>
-
-        <section id="configuration" class="documentation-section">
-            <h2 class="mb-4">⚙️ Configuration Options</h2>
-            
-            <div class="mb-4">
-                <h4>HTML Data Attributes</h4>
-                <div class="table-responsive">
-                    <table class="table table-bordered attribute-table">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Attribute</th>
-                                <th>Description</th>
-                                <th>Default</th>
-                                <th>Example</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><code>data-name</code></td>
-                                <td>Input name attribute for form submission</td>
-                                <td><em>Required</em></td>
-                                <td><code>data-name="profile_image"</code></td>
-                            </tr>
-                            <tr>
-                                <td><code>data-size</code></td>
-                                <td>Maximum file size in KB</td>
-                                <td>10240 (10MB)</td>
-                                <td><code>data-size="2048"</code> (2MB)</td>
-                            </tr>
-                            <tr>
-                                <td><code>data-type</code></td>
-                                <td>Allowed file types (MIME types or extensions)</td>
-                                <td>Common file types</td>
-                                <td><code>data-type="image/*,.pdf,.docx"</code></td>
-                            </tr>
-                            <tr>
-                                <td><code>data-width</code></td>
-                                <td>Maximum image width in pixels</td>
-                                <td>None</td>
-                                <td><code>data-width="800"</code></td>
-                            </tr>
-                            <tr>
-                                <td><code>data-height</code></td>
-                                <td>Maximum image height in pixels</td>
-                                <td>None</td>
-                                <td><code>data-height="600"</code></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            
-            <div class="mb-4">
-                <h4>JavaScript Options</h4>
-                <pre><code class="language-javascript">new InputChooser(".dropzone-area", {
-    maxFiles: 5,          // Maximum number of files allowed
-    multiSelect: true,     // Allow multiple file selection
-    customExtensions: ['.psd', '.ai']  // Additional file extensions to accept
-});</code></pre>
-            </div>
-        </section>
-
-        <section id="examples" class="documentation-section">
-            <h2 class="mb-4">🎨 Examples</h2>
-            
-            <ul class="nav nav-tabs mb-3" id="examplesTab" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link active" id="multi-tab" data-bs-toggle="tab" data-bs-target="#multi" type="button">Multiple Files</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="custom-tab" data-bs-toggle="tab" data-bs-target="#custom" type="button">Custom Content</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="video-tab" data-bs-toggle="tab" data-bs-target="#video" type="button">Video Upload</button>
-                </li>
-            </ul>
-            
-            <div class="tab-content" id="examplesTabContent">
-                <div class="tab-pane fade show active" id="multi" role="tabpanel">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <h5>Code</h5>
-                            <pre><code class="language-html">&lt;div class="dropzone-area" 
-    data-name="multiple_files" 
-    data-size="5120" 
-    data-type="image/*,.pdf,.docx"&gt;
-&lt;/div&gt;
-
-&lt;script&gt;
-    new InputChooser(".dropzone-area", {
-        maxFiles: 5,
-        multiSelect: true
-    });
-&lt;/script&gt;</code></pre>
+                    <div class="col-lg-4">
+                        <div class="card shadow-sm">
+                            <div class="card-body p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fw-semibold small"><i class="bi bi-terminal text-primary"></i> CDN Quick Start</span>
+                                    <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2 small"
+                                        @click="copyText(cdnSnippet, $event)">Copy</button>
+                                </div>
+                                <pre class="mb-0 small bg-body-tertiary p-2 rounded border"
+                                    style="font-size:0.74rem;overflow-x:auto;"><code class="language-html">&lt;script src="https://cdn.jsdelivr.net/gh/hinditutorpoint/inputchooser@v1.0.2/InputChooser.min.js"&gt;&lt;/script&gt;</code></pre>
+                            </div>
                         </div>
-                        <div class="col-md-6">
-                            <h5>Result</h5>
-                            <div class="dropzone-area" 
-                                data-name="multiple_files" 
-                                data-size="5120" 
-                                data-type="image/*,.pdf,.docx">
+                    </div>
+                    </div>
+                    </div>
+                    </header>
+
+    <main class="container py-4">
+        <!-- Why Use & Key Benefits -->
+        <section id="benefits" class="mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-stars text-primary"></i> Why Use InputChooser &amp; Key
+                        Benefits</h2>
+                    <span class="badge text-bg-success">Built for Production Forms &amp; Bulk Uploads</span>
+                </div>
+                <div class="card-body p-3">
+                    <div class="row g-2">
+                        <div class="col-md-4 col-sm-6">
+                            <div class="p-2 border rounded h-100 bg-body-tertiary">
+                                <div class="fw-semibold small mb-1"><i class="bi bi-feather text-primary"></i> 100% Zero-Dependency Core
+                                </div>
+                                <p class="small text-body-secondary mb-0">No jQuery, no Dropzone.js bloat, no separate CSS file. Drop in
+                                    one script and go.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <div class="p-2 border rounded h-100 bg-body-tertiary">
+                                <div class="fw-semibold small mb-1"><i class="bi bi-hdd-network text-success"></i> Saves 70–90% Server Bandwidth
+                                </div>
+                                <p class="small text-body-secondary mb-0">Auto-crops &amp; compresses 5 MB phone photos to ~120 KB in the
+                                    browser before upload.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <div class="p-2 border rounded h-100 bg-body-tertiary">
+                                <div class="fw-semibold small mb-1"><i class="bi bi-cpu text-info"></i> Lazy In-Browser AI (Free)</div>
+                                <p class="small text-body-secondary mb-0">Runs BlazeFace &amp; MediaPipe on the user's device only when
+                                    enabled—zero cloud AI API cost.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <div class="p-2 border rounded h-100 bg-body-tertiary">
+                                <div class="fw-semibold small mb-1"><i class="bi bi-check2-square text-warning"></i> True HTML Form Sync</div>
+                                <p class="small text-body-secondary mb-0">Uses <code>DataTransfer</code> so cropping, rotating, or deleting
+                                    previews updates <code>input.files</code> directly.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <div class="p-2 border rounded h-100 bg-body-tertiary">
+                                <div class="fw-semibold small mb-1"><i class="bi bi-rulers text-danger"></i> Real-World Print &amp; ID Units
+                                </div>
+                                <p class="small text-body-secondary mb-0">Supports <code>px</code>, <code>mm</code>, and <code>cm</code> @ 300
+                                    DPI for passport, signature, and exam/admission forms.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <div class="p-2 border rounded h-100 bg-body-tertiary">
+                                <div class="fw-semibold small mb-1"><i class="bi bi-shield-lock text-secondary"></i> Privacy &amp;
+                                    Save-Protection</div>
+                                <p class="small text-body-secondary mb-0">Blocks right-click, drag-save, and <code>Ctrl+S</code> on previews by
+                                    default while keeping 25+ lifecycle events.</p>
                             </div>
                         </div>
                     </div>
                 </div>
-                
-                <div class="tab-pane fade" id="custom" role="tabpanel">
-                    <div class="row">
+            </div>
+        </section>
+
+        <!-- Quick Install -->
+        <section id="install" class="mb-4">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body p-3">
+                            <h2 class="h6 fw-bold mb-2"><i class="bi bi-filetype-html text-primary"></i> 1. Add HTML Dropzone
+                            </h2>
+                            <div class="code-wrap">
+                                <button type="button" class="btn btn-outline-secondary copy-btn"
+                                    @click="copyFromNext($event)">Copy</button>
+                                <pre><code class="language-html">&lt;div class="dropzone-area"
+            data-name="student_photo"
+            data-type="image/*"
+            data-unit="mm"
+            auto-crop="passport"
+            data-compress="100*10+24"
+            camera-allow="true"
+            data-rotate-controls="true"&gt;
+        &lt;/div&gt;</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body p-3">
+                            <h2 class="h6 fw-bold mb-2"><i class="bi bi-filetype-js text-warning"></i> 2. Initialize
+                                InputChooser</h2>
+                            <div class="code-wrap">
+                                <button type="button" class="btn btn-outline-secondary copy-btn"
+                                    @click="copyFromNext($event)">Copy</button>
+                                <pre><code class="language-javascript">document.addEventListener("DOMContentLoaded", () =&gt; {
+            const chooser = new InputChooser(".dropzone-area", {
+                theme: "auto",
+                onSelect: ({ files }) =&gt; console.log(files),
+                onCompressComplete: ({ savedPercent }) =&gt; console.log(savedPercent + "% saved")
+            });
+        });</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Live Playground + Event Console -->
+        <section id="playground" class="mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-sliders text-primary"></i> Interactive Playground &amp; Live
+                        Event Monitor</h2>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary" @click="applyBulkPreset()"><i
+                                class="bi bi-images"></i> Bulk Preset (50 Files)</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" @click="resetPlayground()">Reset</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" @click="clearLogs()">Clear Logs</button>
+                    </div>
+                </div>
+                <div class="card-body p-3">
+                    <div class="row g-3">
+                        <!-- Controls -->
+                        <div class="col-lg-4">
+                            <div class="row g-2 small">
+                                <div class="col-6">
+                                    <label class="form-label mb-1 fw-semibold">auto-crop</label>
+                                    <select class="form-select form-select-sm" x-model="pg.autoCrop"
+                                        @change="rebuildPlayground()">
+                                        <option value="">None</option>
+                                        <option value="passport">passport</option>
+                                        <option value="signature">signature</option>
+                                        <option value="ticket">ticket</option>
+                                        <option value="custom">custom</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label mb-1 fw-semibold">data-unit</label>
+                                    <select class="form-select form-select-sm" x-model="pg.unit" @change="rebuildPlayground()">
+                                        <option value="px">px (default)</option>
+                                        <option value="mm">mm (300 DPI)</option>
+                                        <option value="cm">cm (300 DPI)</option>
+                                    </select>
+                                </div>
+                                <div class="col-6" x-show="pg.autoCrop === 'custom'">
+                                    <label class="form-label mb-1 fw-semibold">crop-width</label>
+                                    <input type="number" class="form-control form-control-sm" x-model="pg.cropWidth"
+                                        @change="rebuildPlayground()">
+                                </div>
+                                <div class="col-6" x-show="pg.autoCrop === 'custom'">
+                                    <label class="form-label mb-1 fw-semibold">crop-height</label>
+                                    <input type="number" class="form-control form-control-sm" x-model="pg.cropHeight"
+                                        @change="rebuildPlayground()">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label mb-1 fw-semibold">data-compress (KB)</label>
+                                    <input type="text" class="form-control form-control-sm" placeholder="e.g. 100*2 or 150"
+                                        x-model="pg.compress" @change="rebuildPlayground()">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label mb-1 fw-semibold">data-bg-color</label>
+                                    <select class="form-select form-select-sm" x-model="pg.bgColor"
+                                        @change="rebuildPlayground()">
+                                        <option value="transparent">transparent</option>
+                                        <option value="#ffffff">#ffffff (White)</option>
+                                        <option value="blue-glow">blue-glow (Studio)</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label mb-1 fw-semibold">data-max-files</label>
+                                    <input type="number" min="1" max="500" class="form-control form-control-sm"
+                                        x-model="pg.maxFiles" :disabled="!pg.multiSelect" @change="rebuildPlayground()">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label mb-1 fw-semibold">filename-pattern</label>
+                                    <input type="text" class="form-control form-control-sm" placeholder="e.g. ^(\d+)"
+                                        x-model="pg.filenamePattern" @change="rebuildPlayground()">
+                                </div>
+                                <div class="col-12 mt-2">
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <label class="form-check form-check-inline mb-0"><input class="form-check-input"
+                                                type="checkbox" x-model="pg.multiSelect" @change="rebuildPlayground()"> <span
+                                                class="form-check-label fw-semibold text-success">data-multiple
+                                                (Bulk)</span></label>
+                                        <label class="form-check form-check-inline mb-0"><input class="form-check-input"
+                                                type="checkbox" x-model="pg.cameraAllow" @change="rebuildPlayground()"> <span
+                                                class="form-check-label">camera-allow</span></label>
+                                        <label class="form-check form-check-inline mb-0"><input class="form-check-input"
+                                                type="checkbox" x-model="pg.maintainRatio" @change="rebuildPlayground()"> <span
+                                                class="form-check-label">maintain-ratio</span></label>
+                                        <label class="form-check form-check-inline mb-0"><input class="form-check-input"
+                                                type="checkbox" x-model="pg.removeBg" @change="rebuildPlayground()"> <span
+                                                class="form-check-label">remove-bg</span></label>
+                                        <label class="form-check form-check-inline mb-0"><input class="form-check-input"
+                                                type="checkbox" x-model="pg.autoBeautify" @change="rebuildPlayground()"> <span
+                                                class="form-check-label">auto-beautify</span></label>
+                                        <label class="form-check form-check-inline mb-0"><input class="form-check-input"
+                                                type="checkbox" x-model="pg.denoise" @change="rebuildPlayground()"> <span
+                                                class="form-check-label">denoise</span></label>
+                                        <label class="form-check form-check-inline mb-0"><input class="form-check-input"
+                                                type="checkbox" x-model="pg.rotateControls" @change="rebuildPlayground()"> <span
+                                                class="form-check-label">rotate-controls</span></label>
+                                        <label class="form-check form-check-inline mb-0"><input class="form-check-input"
+                                                type="checkbox" x-model="pg.ai" @change="rebuildPlayground()"> <span
+                                                class="form-check-label text-primary fw-semibold">data-ai (TF+MP)</span></label>
+                                        <label class="form-check form-check-inline mb-0"><input class="form-check-input"
+                                                type="checkbox" x-model="pg.autoRotate" @change="rebuildPlayground()"> <span
+                                                class="form-check-label">auto-rotate</span></label>
+                                        <label class="form-check form-check-inline mb-0"><input class="form-check-input"
+                                                type="checkbox" x-model="pg.isAvatar" @change="rebuildPlayground()"> <span
+                                                class="form-check-label">is-avatar</span></label>
+                                        <label class="form-check form-check-inline mb-0"><input class="form-check-input"
+                                                type="checkbox" x-model="pg.isSign" @change="rebuildPlayground()"> <span
+                                                class="form-check-label">is-sign</span></label>
+                                    </div>
+                                </div>
+                                <div class="col-12 mt-2">
+                                    <div class="code-wrap">
+                                        <button type="button" class="btn btn-outline-secondary copy-btn"
+                                            @click="copyText(playgroundHtml, $event)">Copy</button>
+                                        <pre class="bg-body-tertiary p-2 rounded border mb-0"
+                                            style="font-size:0.74rem;"><code class="language-html" x-text="playgroundHtml"></code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Dropzone -->
+                        <div class="col-lg-4">
+                            <div id="pg-mount"></div>
+                        </div>
+
+                        <!-- Live Event Log -->
+                        <div class="col-lg-4">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="small fw-semibold"><i class="bi bi-activity text-success"></i> Live Events (<span
+                                        x-text="logs.length"></span>)</span>
+                                <span class="badge text-bg-light border small text-dark" x-text="theme + ' theme'"></span>
+                            </div>
+                            <div class="event-log-box">
+                                <template x-if="logs.length === 0">
+                                    <div class="text-body-secondary text-center py-4">Select, drop, paste, or capture an image to watch live
+                                        events...</div>
+                                </template>
+                                <template x-for="(log, idx) in logs" :key="idx">
+                                    <div class="event-log-item">
+                                        <span class="text-body-secondary" x-text="log.time"></span>
+                                        <span class="badge text-bg-primary mx-1" x-text="log.name"></span>
+                                        <span class="text-body" x-text="log.summary"></span>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                        </div>
+                        </div>
+            </div>
+        </section>
+
+        <!-- Dedicated Live Examples for Every Major Feature -->
+        <section id="examples" class="mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-grid-3x3-gap text-primary"></i> Feature-by-Feature Live Examples
+                    </h2>
+                    <ul class="nav nav-pills" role="tablist">
+                        <li class="nav-item"><button class="nav-link" :class="activeDemo === 'passport' ? 'active' : ''"
+                                @click="activeDemo = 'passport'" type="button">Passport + AI</button></li>
+                        <li class="nav-item"><button class="nav-link" :class="activeDemo === 'signature' ? 'active' : ''"
+                                @click="activeDemo = 'signature'" type="button">Signature</button></li>
+                        <li class="nav-item"><button class="nav-link" :class="activeDemo === 'camera' ? 'active' : ''"
+                                @click="activeDemo = 'camera'" type="button">Camera + Compress</button></li>
+                        <li class="nav-item"><button class="nav-link" :class="activeDemo === 'removebg' ? 'active' : ''"
+                                @click="activeDemo = 'removebg'" type="button">BG Remove + Studio</button></li>
+                        <li class="nav-item"><button class="nav-link" :class="activeDemo === 'bulk' ? 'active' : ''"
+                                @click="activeDemo = 'bulk'" type="button">Multi + Pattern</button></li>
+                    </ul>
+                </div>
+                <div class="card-body p-3">
+                    <!-- Passport + AI -->
+                    <div x-show="activeDemo === 'passport'" class="row g-3 align-items-center">
                         <div class="col-md-6">
-                            <h5>Code</h5>
-                            <pre><code class="language-html">&lt;div class="dropzone-area" 
-    data-name="custom_content" 
-    data-type="image/*"&gt;
-    &lt;div class="dropzone-content"&gt;
-        &lt;div class="dropzone-icon"&gt;📁&lt;/div&gt;
-        &lt;p class="dropzone-text"&gt;Upload your profile picture&lt;/p&gt;
-        &lt;button type="button" class="btn btn-primary mt-2"&gt;Select File&lt;/button&gt;
-    &lt;/div&gt;
-&lt;/div&gt;</code></pre>
+                            <h3 class="h6 fw-bold">Passport Photo (35×45mm @ 300 DPI + AI Face Crop + Auto-Rotate)</h3>
+                            <p class="small text-body-secondary mb-2">Automatically straightens sideways photos, centers on
+                                detected face, crops to 35×45mm, and compresses under 150 KB.</p>
+                            <div class="code-wrap">
+                                <button type="button" class="btn btn-outline-secondary copy-btn"
+                                    @click="copyFromNext($event)">Copy</button>
+                                <pre><code class="language-html">&lt;div class="dropzone-area demo-dz"
+            data-name="passport_photo"
+            data-type="image/*"
+            data-unit="mm"
+            auto-crop="passport"
+            crop-width="35"
+            crop-height="45"
+            data-compress="150"
+            data-ai="true"
+            data-auto-rotate="true"
+            data-is-avatar="true"&gt;
+        &lt;/div&gt;</code></pre>
+                            </div>
                         </div>
                         <div class="col-md-6">
-                            <h5>Result</h5>
-                            <div class="dropzone-area" 
-                                data-name="custom_content" 
-                                data-type="image/*">
-                                <div class="dropzone-content">
-                                    <div class="dropzone-icon">📁</div>
-                                    <p class="dropzone-text">Upload your profile picture</p>
-                                    <button type="button" class="btn btn-primary mt-2">Select File</button>
+                            <div class="dropzone-area demo-dz" data-name="passport_photo" data-type="image/*" data-unit="mm"
+                                auto-crop="passport" crop-width="35" crop-height="45" data-compress="150" data-ai="true"
+                                data-auto-rotate="true" data-is-avatar="true" :data-theme="theme"></div>
+                        </div>
+                    </div>
+
+                    <!-- Signature -->
+                    <div x-show="activeDemo === 'signature'" x-cloak class="row g-3 align-items-center">
+                        <div class="col-md-6">
+                            <h3 class="h6 fw-bold">Signature Validation + Smart Whitespace Trim</h3>
+                            <p class="small text-body-secondary mb-2">Verifies dark/blue ink on light/transparent background and trims extra
+                                whitespace into a clean 600×200px signature box.</p>
+                            <div class="code-wrap">
+                                <button type="button" class="btn btn-outline-secondary copy-btn" @click="copyFromNext($event)">Copy</button>
+                                <pre><code class="language-html">&lt;div class="dropzone-area demo-dz"
+                        data-name="signature"
+                        data-type="png,jpg,jpeg,webp"
+                        auto-crop="signature"
+                        data-is-sign="true"
+                        data-compress="50"&gt;
+&lt;/div&gt;</code></pre>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="dropzone-area demo-dz" data-name="signature" data-type="png,jpg,jpeg,webp" auto-crop="signature"
+                                data-is-sign="true" data-compress="50" :data-theme="theme"></div>
+                        </div>
+                        </div>
+
+                    <!-- Camera + Compress -->
+                    <div x-show="activeDemo === 'camera'" x-cloak class="row g-3 align-items-center">
+                        <div class="col-md-6">
+                            <h3 class="h6 fw-bold">Camera Capture + Expression Compression + Rotate</h3>
+                            <p class="small text-body-secondary mb-2">Shows Bootstrap camera SVG icon before Browse, lets user snap live
+                                photo, and compresses using <code>100*10+24</code> (1024 KB).</p>
+                            <div class="code-wrap">
+                                <button type="button" class="btn btn-outline-secondary copy-btn" @click="copyFromNext($event)">Copy</button>
+                                <pre><code class="language-html">&lt;div class="dropzone-area demo-dz"
+                        data-name="camera_capture"
+                        data-type="image/*"
+                        camera-allow="true"
+                        data-compress="100*10+24"
+                        maintain-ratio="true"
+                        data-rotate-controls="true"&gt;
+                    &lt;/div&gt;</code></pre>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="dropzone-area demo-dz" data-name="camera_capture" data-type="image/*" camera-allow="true"
+                                data-compress="100*10+24" maintain-ratio="true" data-rotate-controls="true" :data-theme="theme"></div>
+                        </div>
+                    </div>
+
+                    <!-- BG Remove + Studio -->
+                    <div x-show="activeDemo === 'removebg'" x-cloak class="row g-3 align-items-center">
+                        <div class="col-md-6">
+                            <h3 class="h6 fw-bold">Studio Background Removal + Blue Glow + Beautify + Denoise</h3>
+                            <p class="small text-body-secondary mb-2">Removes background with MediaPipe SelfieSegmentation (or canvas
+                                fallback), applies studio blue glow, beautifies, and denoises.</p>
+                            <div class="code-wrap">
+                                <button type="button" class="btn btn-outline-secondary copy-btn" @click="copyFromNext($event)">Copy</button>
+                                <pre><code class="language-html">&lt;div class="dropzone-area demo-dz"
+                        data-name="studio_bg"
+                        data-type="image/*"
+                        data-remove-bg="true"
+                        data-bg-color="blue-glow"
+                        data-auto-beautify="true"
+                        data-denoise="true"&gt;
+                    &lt;/div&gt;</code></pre>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="dropzone-area demo-dz" data-name="studio_bg" data-type="image/*" data-remove-bg="true"
+                                data-bg-color="blue-glow" data-auto-beautify="true" data-denoise="true" :data-theme="theme"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Multi + Pattern -->
+                    <div x-show="activeDemo === 'bulk'" x-cloak class="row g-3 align-items-center">
+                        <div class="col-md-6">
+                            <h3 class="h6 fw-bold">Multi-File + Filename Pattern + Batch Upload Ready</h3>
+                            <p class="small text-body-secondary mb-2">Supports up to 10 files, matches Admission/ID numbers like
+                                <code>101.jpg</code> with regex, and chunks uploads in batches of 5.</p>
+                            <div class="code-wrap">
+                                <button type="button" class="btn btn-outline-secondary copy-btn" @click="copyFromNext($event)">Copy</button>
+                                <pre><code class="language-html">&lt;div class="dropzone-area demo-dz"
+                        data-name="bulk_docs[]"
+                        data-multiple="true"
+                        data-max-files="10"
+                        data-type="image/*,.pdf,.docx"
+                        data-filename-pattern="^(\d+)"
+                        data-upload-batch-size="5"&gt;
+                    &lt;/div&gt;</code></pre>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="dropzone-area demo-dz" data-name="bulk_docs[]" data-multiple="true" data-max-files="10"
+                                data-type="image/*,.pdf,.docx" data-filename-pattern="^(\d+)" data-upload-batch-size="5"
+                                :data-theme="theme"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Searchable Attributes Reference -->
+        <section id="attributes" class="mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-list-check text-primary"></i> Complete HTML Attributes Reference
+                    </h2>
+                    <input type="search" class="form-control form-control-sm" style="max-width:240px;"
+                        placeholder="Filter attributes..." x-model="attrSearch">
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover table-compact mb-0">
+                        <thead>
+                            <tr>
+                                <th>Attribute</th>
+                                <th>Values / Type</th>
+                                <th>Default</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="attr in filteredAttributes" :key="attr.name">
+                                <tr>
+                                    <td><code x-text="attr.name"></code></td>
+                                    <td><code class="text-body-secondary" x-text="attr.values"></code></td>
+                                    <td><span class="badge text-bg-secondary" x-text="attr.def"></span></td>
+                                    <td x-text="attr.desc"></td>
+                                    </tr>
+                            </template>
+                            </tbody>
+                            </table>
+                            </div>
+                            </div>
+                            </section>
+                            
+                            <!-- Events & Programmatic API -->
+                            <section id="events" class="mb-4">
+                                <div class="row g-3">
+                                    <div class="col-lg-7">
+                                        <div class="card h-100 shadow-sm">
+                                            <div class="card-header py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                                <h2 class="h6 fw-bold mb-0"><i class="bi bi-broadcast text-primary"></i> DOM Events &amp; Callbacks
+                                                </h2>
+                                                <input type="search" class="form-control form-control-sm" style="max-width:200px;"
+                                                    placeholder="Filter events..." x-model="eventSearch">
+                                            </div>
+                                            <div class="table-responsive">
+                                                <table class="table table-striped table-compact mb-0">
+                                                    <thead>
+                                    <tr>
+                                        <th>DOM Event</th>
+                                        <th>Option Callback</th>
+                                        <th>Payload</th>
+                                        </tr>
+                                </thead>
+                                <tbody>
+                                    <template x-for="ev in filteredEvents" :key="ev.dom">
+                                        <tr>
+                                            <td><code x-text="ev.dom"></code></td>
+                                            <td><code x-text="ev.cb"></code></td>
+                                            <td class="text-body-secondary" x-text="ev.payload"></td>
+                                            </tr>
+                                    </template>
+                                </tbody>
+                                </table>
+                                </div>
+                                </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card h-100 shadow-sm d-flex flex-column">
+                        <div class="card-header py-2 d-flex justify-content-between align-items-center gap-2">
+                            <h2 class="h6 fw-bold mb-0"><i class="bi bi-code-slash text-primary"></i> Programmatic Instance API</h2>
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Test API on Playground">
+                                <button type="button" class="btn btn-outline-primary py-0 px-2" @click="pgTestGetFiles()"
+                                    title="Run getFiles() on Playground">getFiles()</button>
+                                <button type="button" class="btn btn-outline-secondary py-0 px-2"
+                                    @click="pgInstance && pgInstance.openCamera()"
+                                    title="Open Camera on Playground">openCamera()</button>
+                                <button type="button" class="btn btn-outline-danger py-0 px-2" @click="pgInstance && pgInstance.clear()"
+                                    title="Clear Playground">clear()</button>
+                            </div>
+                        </div>
+                        <div class="card-body p-3 d-flex flex-column gap-3 flex-grow-1">
+                            <div class="table-responsive border rounded">
+                                <table class="table table-sm table-striped table-compact mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Method</th>
+                                            <th>Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><code>getFiles(target)</code></td>
+                                            <td>Returns selected <code>File[]</code> array</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>addFiles(files, target)</code></td>
+                                            <td>Adds &amp; processes <code>FileList</code></td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>clear(target)</code></td>
+                                            <td>Clears files, previews &amp; <code>input.files</code></td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>openCamera(target)</code></td>
+                                            <td>Opens live camera capture modal</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>uploadFiles(url, opts)</code></td>
+                                            <td>XHR upload with progress &amp; batching</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>abortUpload(target)</code></td>
+                                            <td>Aborts active XHR upload</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>destroy()</code></td>
+                                            <td>Removes listeners &amp; revokes URLs</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="code-wrap mt-auto">
+                                <button type="button" class="btn btn-outline-secondary copy-btn" @click="copyFromNext($event)">Copy</button>
+                                <pre style="max-height:none;"><code class="language-javascript">const chooser = new InputChooser(".dropzone-area");
+
+// Read / Mutate / Camera
+const files = chooser.getFiles();
+chooser.addFiles(fileList);
+chooser.openCamera();
+chooser.clear();
+
+// Upload with real progress &amp; batching
+await chooser.uploadFiles("/api/upload", {
+headers: { "X-CSRF-TOKEN": token },
+extraData: { folder: "students" },
+batchSize: 5
+});
+chooser.abortUpload();
+chooser.destroy();</code></pre>
+</div>
+                        </div>
+                        </div>
+                        </div>
+                        </div>
+        </section>
+
+        <!-- Developer Problems & Solutions -->
+        <section id="solutions" class="mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header py-2">
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-wrench-adjustable-circle text-primary"></i> Common Developer
+                        Problems &amp; Solutions</h2>
+                </div>
+                <div class="card-body p-3">
+                    <div class="accordion accordion-flush" id="solutionsAccordion">
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button py-2 small fw-semibold" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#sol1">
+                                    1. Deleted preview files still getting submitted in &lt;form&gt;?
+                                </button>
+                            </h3>
+                            <div id="sol1" class="accordion-collapse collapse show" data-bs-parent="#solutionsAccordion">
+                                <div class="accordion-body small text-body-secondary py-2">
+                                    InputChooser v1.0.2 maintains a per-dropzone file list and rebuilds <code>input.files</code>
+                                    via <code>new DataTransfer()</code> on every add, crop, compress, rotate, or delete — so
+                                    normal HTML form submission always sends the exact remaining processed files.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed py-2 small fw-semibold" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#sol2">
+                                    2. Mobile camera photos are 4–8 MB and fail server upload limits?
+                                </button>
+                            </h3>
+                            <div id="sol2" class="accordion-collapse collapse" data-bs-parent="#solutionsAccordion">
+                                <div class="accordion-body small text-body-secondary py-2">
+                                    Add <code>data-compress="150"</code> (or math like <code>data-compress="100*10+24"</code>)
+                                    with <code>maintain-ratio="true"</code>. InputChooser binary-searches quality and scales
+                                    down proportionally before validation and upload.
+                                </div>
+                            </div>
+                            </div>
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed py-2 small fw-semibold" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#sol3">
+                                    3. Need millimeter/centimeter dimensions for ID cards &amp; government forms?
+                                </button>
+                            </h3>
+                            <div id="sol3" class="accordion-collapse collapse" data-bs-parent="#solutionsAccordion">
+                                <div class="accordion-body small text-body-secondary py-2">
+                                    Set <code>data-unit="mm"</code> (or <code>cm</code>) and <code>data-dpi="300"</code>. For example,
+                                    <code>crop-width="35" crop-height="45"</code> automatically converts to <code>413×531px</code>.
+                                </div>
+                                </div>
+                                </div>
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed py-2 small fw-semibold" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#sol4">
+                                    4. What happens if AI CDN (TensorFlow / MediaPipe) is offline or WebGL is disabled?
+                                </button>
+                            </h3>
+                            <div id="sol4" class="accordion-collapse collapse" data-bs-parent="#solutionsAccordion">
+                                <div class="accordion-body small text-body-secondary py-2">
+                                    AI models load lazily only when <code>data-ai="true"</code>, <code>data-ai-face="true"</code>, or
+                                    <code>data-ai-bg="true"</code> is enabled. If offline or blocked, InputChooser seamlessly falls back to its
+                                    built-in zero-dependency canvas algorithms.
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                
-                <div class="tab-pane fade" id="video" role="tabpanel">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <h5>Code</h5>
-                            <pre><code class="language-html">&lt;div class="dropzone-area" 
-    data-name="video_upload" 
-    data-size="10240" 
-    data-type="video/*"&gt;
-    &lt;p&gt;Upload your video (max 10MB)&lt;/p&gt;
-&lt;/div&gt;</code></pre>
-                        </div>
-                        <div class="col-md-6">
-                            <h5>Result</h5>
-                            <div class="dropzone-area" 
-                                data-name="video_upload" 
-                                data-size="10240" 
-                                data-type="video/*">
-                                <p>Upload your video (max 10MB)</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
         </section>
 
-        <section id="license" class="documentation-section">
-            <h2 class="mb-4">📜 License & Credits</h2>
-            <p>InputChooser is open-source software licensed under the <strong>MIT License</strong>.</p>
-            <p>Created by <a href="https://github.com/hinditutorpoint" target="_blank">Rajesh Kumar Dhuriya</a></p>
-            
-            <h4 class="mt-4">Contributing</h4>
-            <p>We welcome contributions! Please open an issue or pull request on <a href="https://github.com/hinditutorpoint/inputchooser" target="_blank">GitHub</a>.</p>
-            
-            <h4 class="mt-4">Future Features</h4>
-            <ul>
-                <li>Avatar detection when <code>data-is-avatar="true"</code></li>
-                <li>Signature detection when <code>data-is-sign="true"</code></li>
-                <li>Upload progress indicators</li>
-            </ul>
-        </section>
-    </div>
+        <!-- Sponsors, Founding Sponsor Appeal & Donation -->
+        <section id="support" class="mb-3">
+            <div class="card border-primary-subtle shadow-sm">
+                <div class="card-header py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-award-fill text-warning"></i> Sponsors &amp; Support</h2>
+                    <span class="badge text-bg-primary">Founding Sponsor Slot Open</span>
+                </div>
+                <div class="card-body p-3">
+                    <!-- First / Founding Sponsor Appeal -->
+                    <div class="p-3 rounded border border-dashed bg-body-tertiary mb-3">
+                        <div class="row align-items-center g-2">
+                            <div class="col-md-8">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="badge text-bg-warning"><i class="bi bi-stars"></i> First Sponsor</span>
+                                    <strong class="small">Become Our First Sponsor &amp; Get Featured Here!</strong>
+                                </div>
+                                <p class="small text-body-secondary mb-0">
+                                    Help keep InputChooser actively maintained, fast, and 100% open-source.
+                                    Our <strong>#1 Founding Sponsor</strong> gets their brand logo, link, and shoutout featured
+                                    on this page and in <code>README.md</code>, plus priority issue support.
+                                </p>
+                            </div>
+                            <div class="col-md-4 text-md-end d-flex flex-wrap gap-2 justify-content-md-end">
+                                <a href="https://github.com/sponsors/hinditutorpoint" target="_blank" rel="noopener"
+                                    class="btn btn-sm btn-primary fw-semibold">
+                                    <i class="bi bi-heart-fill"></i> Become First Sponsor
+                                </a>
+                                <a href="https://www.buymeacoffee.com/hinditutorpoint" target="_blank" rel="noopener"
+                                    class="btn btn-sm btn-dark fw-semibold">
+                                    <i class="bi bi-cup-hot-fill text-warning"></i> Buy Me a Coffee
+                                </a>
+                            </div>
+                        </div>
+                    </div>
 
-    <footer class="bg-light py-4 mt-5">
-        <div class="container text-center">
-            <p class="mb-0">© 2023 InputChooser. All rights reserved.</p>
+                    <div class="row align-items-center g-3">
+                        <div class="col-md-7">
+                            <h3 class="h6 fw-bold mb-1"><i class="bi bi-heart-fill text-danger"></i> Love InputChooser? Star, Fork &amp;
+                                Share</h3>
+                            <p class="small text-body-secondary mb-2">
+                                InputChooser is free, MIT-licensed, and built to save developers hours on file upload, cropping,
+                                compression, and AI photo workflows.
+                            </p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a href="https://github.com/hinditutorpoint/inputchooser" target="_blank" rel="noopener"
+                                    class="btn btn-sm btn-warning fw-semibold">
+                                    <i class="bi bi-star-fill"></i> Star (<span x-text="stats.stars">0</span>)
+                                </a>
+                                <a href="https://github.com/hinditutorpoint/inputchooser/fork" target="_blank" rel="noopener"
+                                    class="btn btn-sm btn-outline-secondary fw-semibold">
+                                    <i class="bi bi-diagram-2"></i> Fork (<span x-text="stats.forks">0</span>)
+                                </a>
+                                <span class="btn btn-sm btn-outline-success disabled fw-semibold opacity-100">
+                                    <i class="bi bi-cloud-download"></i> Downloads (<span x-text="stats.downloads">0</span>)
+                                </span>
+                                <a href="mailto:hinditutorpoint@gmail.com?subject=Sponsor%20InputChooser"
+                                    class="btn btn-sm btn-outline-primary fw-semibold">
+                                    <i class="bi bi-envelope"></i> Sponsor Inquiry
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-5 text-md-end small text-body-secondary">
+                            <div><strong>Author:</strong> Rajesh Kumar Dhuriya</div>
+                            <div><strong>Email:</strong> <a href="mailto:hinditutorpoint@gmail.com">hinditutorpoint@gmail.com</a></div>
+                            <div><strong>License:</strong> MIT &bull; <a href="SECURITY.md">Security Policy</a></div>
+                        </div>
+                    </div>
+                    </div>
+                    </div>
+        </section>
+    </main>
+
+    <footer class="border-top py-3 text-center small text-body-secondary">
+        <div class="container">
+            &copy; 2023&ndash;2026 InputChooser &bull; Built with ❤️ by <a href="https://github.com/hinditutorpoint"
+                target="_blank" rel="noopener">Rajesh Kumar Dhuriya</a>
         </div>
     </footer>
 
-    <!-- Bootstrap JS Bundle with Popper -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- Highlight.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
-    <!-- InputChooser from CDN -->
-    <script src="https://cdn.jsdelivr.net/gh/hinditutorpoint/inputchooser@latest/InputChooser.min.js"></script>
+    <!-- Go To Top Button -->
+    <button type="button" class="btn btn-primary go-top-btn" x-show="showTop" x-transition x-cloak
+        @click="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Go to top" title="Go to top">
+        <i class="bi bi-arrow-up"></i>
+    </button>
     
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="./InputChooser.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+
     <script>
-        // Initialize syntax highlighting
-        document.addEventListener('DOMContentLoaded', (event) => {
-            document.querySelectorAll('pre code').forEach((el) => {
-                hljs.highlightElement(el);
-            });
-            
-            // Initialize all dropzone examples
-            new InputChooser(".dropzone-area[data-name='example1']");
-            new InputChooser(".dropzone-area[data-name='multiple_files']", {
-                maxFiles: 5,
-                multiSelect: true
-            });
-            new InputChooser(".dropzone-area[data-name='custom_content']");
-            new InputChooser(".dropzone-area[data-name='video_upload']");
-        });
+            function docsApp() {
+                return {
+                    theme: localStorage.getItem("ic-doc-theme") || "light",
+                    showTop: false,
+                    activeDemo: "passport",
+                    attrSearch: "",
+                    eventSearch: "",
+                    logs: [],
+                    pgInstance: null,
+                    stats: { stars: "0", forks: "0", downloads: "0" },
+                    cdnSnippet: '<script src="https://cdn.jsdelivr.net/gh/hinditutorpoint/inputchooser@v1.0.2/InputChooser.min.js"><\/script>',
+                    pg: {
+                        autoCrop: "passport",
+                        unit: "px",
+                        cropWidth: 400,
+                        cropHeight: 400,
+                        maintainRatio: true,
+                        multiSelect: false,
+                        maxFiles: 10,
+                        filenamePattern: "",
+                        compress: "150",
+                        cameraAllow: true,
+                        removeBg: false,
+                        bgColor: "blue-glow",
+                        autoBeautify: false,
+                        denoise: false,
+                        rotateControls: true,
+                        ai: false,
+                        autoRotate: false,
+                        isAvatar: false,
+                        isSign: false
+                    },
+                    attributes: [
+                        { name: "data-name", values: "string", def: '"file"', desc: "Form input name attribute." },
+                        { name: "data-type", values: "MIME / ext", def: "Common", desc: "Allowed types (e.g. image/*,png,.pdf)." },
+                        { name: "data-size", values: "number (KB)", def: "10240", desc: "Max file size in KB." },
+                        { name: "data-unit / data-dpi", values: "px | mm | cm", def: "px / 300", desc: "Unit for width, height, and crop dimensions." },
+                        { name: "data-width / data-height", values: "number", def: "None", desc: "Maximum image width / height in data-unit." },
+                        { name: "data-min-width / data-min-height", values: "number", def: "None", desc: "Minimum image width / height in data-unit." },
+                        { name: "data-aspect-ratio", values: "1:1 | 16:9", def: "None", desc: "Required image aspect ratio." },
+                        { name: "data-multiple / data-max-files", values: "bool / int", def: "false / 1", desc: "Multi-file selection and max file limit." },
+                        { name: "camera-allow / camera-facing", values: "bool / env|user", def: "false / env", desc: "Show camera SVG icon before Browse to capture photo." },
+                        { name: "auto-crop", values: "passport|signature|ticket|custom", def: "None", desc: "Auto-crop image to preset or custom size." },
+                        { name: "crop-width / crop-height", values: "number", def: "Preset", desc: "Target crop dimensions (required for custom)." },
+                        { name: "maintain-ratio", values: "true | false", def: "true", desc: "Preserve aspect ratio on crop & compress." },
+                        { name: "data-compress", values: "KB / math expr", def: "None", desc: "Target max KB (supports 100*10+24, 1.5mb)." },
+                        { name: "data-remove-bg / data-bg-color", values: "bool / color", def: "false / transparent", desc: "Remove BG (transparent, #ffffff, blue-glow)." },
+                        { name: "data-auto-beautify / data-denoise", values: "true | false", def: "false", desc: "Studio polish & 3x3 sensor noise reduction." },
+                        { name: "data-rotate-controls", values: "true | false", def: "false", desc: "Show 90° rotate button on image previews." },
+                        { name: "data-ai / data-ai-face / data-ai-bg", values: "true | false", def: "false", desc: "Lazy-load BlazeFace & MediaPipe SelfieSegmentation." },
+                        { name: "data-auto-rotate", values: "true | false", def: "false", desc: "AI orientation straightening (0/90/180/270°)." },
+                        { name: "data-is-avatar / data-is-sign", values: "true | false", def: "false", desc: "Validate portrait avatar or ink signature." },
+                        { name: "data-filename-pattern", values: "regex", def: "None", desc: "Match/extract IDs from filenames." },
+                        { name: "data-upload-url / data-auto-upload", values: "url / bool", def: "None / false", desc: "Endpoint URL & auto-upload on select." },
+                        { name: "data-upload-batch-size", values: "integer", def: "0", desc: "Chunked batch upload size (0 = single request)." },
+                        { name: "data-prevent-save / preventSave", values: "true | false", def: "true", desc: "Block right-click, drag-save, & Ctrl+S on previews (set false to allow)." },
+                        { name: "data-theme", values: "light|dark|auto", def: "light", desc: "Dropzone color theme." }
+                    ],
+                    events: [
+                        { dom: "inputchooser:initializing", cb: "onInitializing", payload: "{ dropzone, config }" },
+                        { dom: "inputchooser:ready", cb: "onReady", payload: "{ dropzone, config, instance }" },
+                        { dom: "inputchooser:processingstart", cb: "onProcessingStart", payload: "{ file }" },
+                        { dom: "inputchooser:processingcomplete", cb: "onProcessingComplete", payload: "{ originalFile, file, meta }" },
+                        { dom: "inputchooser:aimodelloadstart", cb: "onAiModelLoadStart", payload: "{ model }" },
+                        { dom: "inputchooser:aimodelloadcomplete", cb: "onAiModelLoadComplete", payload: "{ model, status }" },
+                        { dom: "inputchooser:autorotatestart / complete", cb: "onAutoRotateStart / Complete", payload: "{ file, degrees, method }" },
+                        { dom: "inputchooser:denoisestart / complete", cb: "onDenoiseStart / Complete", payload: "{ originalFile, file }" },
+                        { dom: "inputchooser:removebgstart / complete", cb: "onRemoveBgStart / Complete", payload: "{ originalFile, file, bgColor }" },
+                        { dom: "inputchooser:beautifystart / complete", cb: "onBeautifyStart / Complete", payload: "{ originalFile, file }" },
+                        { dom: "inputchooser:resizestart / complete", cb: "onResizeStart / Complete", payload: "{ file, width, height, unit }" },
+                        { dom: "inputchooser:facedetect", cb: "onFaceDetect", payload: "{ file, faces, count, method }" },
+                        { dom: "inputchooser:compressstart / complete", cb: "onCompressStart / Complete", payload: "{ originalSize, compressedSize, savedPercent }" },
+                        { dom: "inputchooser:filematch", cb: "onFileMatch", payload: "{ file, matched, match, groups }" },
+                        { dom: "inputchooser:select / remove / rotate", cb: "onSelect / onRemove / onRotate", payload: "{ files, ... }" },
+                        { dom: "inputchooser:progress / batchprogress", cb: "onUploadProgress / onBatchProgress", payload: "{ percent, completed, total }" },
+                        { dom: "inputchooser:uploaded / uploaderror", cb: "onUploadComplete / onUploadError", payload: "{ status, response, error }" }
+                    ],
+                    get filteredAttributes() {
+                        const q = this.attrSearch.toLowerCase().trim();
+                        if (!q) return this.attributes;
+                        return this.attributes.filter(a => (a.name + " " + a.desc + " " + a.values).toLowerCase().includes(q));
+                    },
+                    get filteredEvents() {
+                        const q = this.eventSearch.toLowerCase().trim();
+                        if (!q) return this.events;
+                        return this.events.filter(e => (e.dom + " " + e.cb + " " + e.payload).toLowerCase().includes(q));
+                    },
+                    get playgroundHtml() {
+                        const attrs = ['class="dropzone-area"', `data-name="${this.pg.multiSelect ? 'playground_bulk[]' : 'playground'}"`, 'data-type="image/*"'];
+                        if (this.pg.multiSelect) {
+                            attrs.push('data-multiple="true"');
+                            attrs.push(`data-max-files="${this.pg.maxFiles || 10}"`);
+                        }
+                        if (this.pg.filenamePattern) attrs.push(`data-filename-pattern="${this.pg.filenamePattern}"`);
+                        if (this.pg.unit !== "px") attrs.push(`data-unit="${this.pg.unit}"`);
+                        if (this.pg.autoCrop) attrs.push(`auto-crop="${this.pg.autoCrop}"`);
+                        if (this.pg.autoCrop === "custom") {
+                            attrs.push(`crop-width="${this.pg.cropWidth || 400}"`);
+                            attrs.push(`crop-height="${this.pg.cropHeight || 400}"`);
+                        }
+                        if (!this.pg.maintainRatio) attrs.push('maintain-ratio="false"');
+                        if (this.pg.compress) attrs.push(`data-compress="${this.pg.compress}"`);
+                        if (this.pg.cameraAllow) attrs.push('camera-allow="true"');
+                        if (this.pg.removeBg) {
+                            attrs.push('data-remove-bg="true"');
+                            attrs.push(`data-bg-color="${this.pg.bgColor}"`);
+                        }
+                        if (this.pg.autoBeautify) attrs.push('data-auto-beautify="true"');
+                        if (this.pg.denoise) attrs.push('data-denoise="true"');
+                        if (this.pg.rotateControls) attrs.push('data-rotate-controls="true"');
+                        if (this.pg.ai) attrs.push('data-ai="true"');
+                        if (this.pg.autoRotate) attrs.push('data-auto-rotate="true"');
+                        if (this.pg.isAvatar) attrs.push('data-is-avatar="true"');
+                        if (this.pg.isSign) attrs.push('data-is-sign="true"');
+                        return `<div ${attrs.join("\n    ")}>\n</div>`;
+                    },
+                    init() {
+                        this.applyTheme();
+                        window.addEventListener("scroll", () => {
+                            this.showTop = window.scrollY > 280;
+                        });
+                        document.querySelectorAll('pre code[class*="language-"]:not([x-text])').forEach((el) => {
+                            if (!el.dataset.highlighted) hljs.highlightElement(el);
+                        });
+                        new InputChooser(".demo-dz");
+                        this.rebuildPlayground();
+                        this.fetchRepoStats();
+                    },
+                    formatCount(n) {
+                        if (!Number.isFinite(n) || n < 0) return "0";
+                        if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+                        if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+                        return String(n);
+                    },
+                    async fetchRepoStats() {
+                        try {
+                            const [repoRes, relRes, cdnRes] = await Promise.allSettled([
+                                fetch("https://api.github.com/repos/hinditutorpoint/inputchooser"),
+                                fetch("https://api.github.com/repos/hinditutorpoint/inputchooser/releases"),
+                                fetch("https://data.jsdelivr.com/v1/stats/packages/gh/hinditutorpoint/inputchooser")
+                            ]);
+                            if (repoRes.status === "fulfilled" && repoRes.value.ok) {
+                                const repo = await repoRes.value.json();
+                                this.stats.stars = this.formatCount(repo.stargazers_count || 0);
+                                this.stats.forks = this.formatCount(repo.forks_count || 0);
+                            }
+                            let totalDownloads = 0;
+                            if (relRes.status === "fulfilled" && relRes.value.ok) {
+                                const releases = await relRes.value.json();
+                                if (Array.isArray(releases)) {
+                                    releases.forEach((r) => {
+                                        (r.assets || []).forEach((a) => {
+                                            totalDownloads += a.download_count || 0;
+                                        });
+                                    });
+                            }
+                        }
+                        if (cdnRes.status === "fulfilled" && cdnRes.value.ok) {
+                            const cdn = await cdnRes.value.json();
+                            totalDownloads += (cdn.hits && cdn.hits.total) || 0;
+                        }
+                        this.stats.downloads = this.formatCount(totalDownloads);
+                    } catch (_) { }
+                },
+                applyTheme() {
+                    document.documentElement.setAttribute("data-bs-theme", this.theme);
+                    const lightCss = document.getElementById("hljs-light");
+                    const darkCss = document.getElementById("hljs-dark");
+                    if (lightCss && darkCss) {
+                        lightCss.disabled = this.theme === "dark";
+                        darkCss.disabled = this.theme !== "dark";
+                    }
+                    document.querySelectorAll(".dropzone-area").forEach(el => el.setAttribute("data-theme", this.theme));
+                },
+                toggleTheme() {
+                    this.theme = this.theme === "dark" ? "light" : "dark";
+                    localStorage.setItem("ic-doc-theme", this.theme);
+                    this.applyTheme();
+                },
+                addLog(name, detail) {
+                    const time = new Date().toLocaleTimeString();
+                    let summary = "";
+                    if (detail && detail.savedPercent !== undefined) summary = `saved ${detail.savedPercent}% (${Math.round(detail.compressedSize / 1024)}KB)`;
+                    else if (detail && detail.degrees !== undefined) summary = `rotated ${detail.degrees}° (${detail.method || "manual"})`;
+                    else if (detail && detail.count !== undefined) summary = `${detail.count} face(s) via ${detail.method}`;
+                    else if (detail && detail.message) summary = detail.message;
+                    else if (detail && detail.files) summary = `${detail.files.length} file(s)`;
+                    else if (detail && detail.file) summary = detail.file.name;
+                    else if (detail && detail.model) summary = `${detail.model} (${detail.status || "loading"})`;
+                    this.logs.unshift({ time, name, summary });
+                    if (this.logs.length > 40) this.logs.pop();
+                },
+                clearLogs() {
+                    this.logs = [];
+                },
+                pgTestGetFiles() {
+                    const files = this.pgInstance ? this.pgInstance.getFiles() : [];
+                    this.addLog("api:getFiles", { files });
+                },
+                applyBulkPreset() {
+                    this.pg = {
+                        autoCrop: "passport", unit: "px", cropWidth: 400, cropHeight: 400,
+                        maintainRatio: true, multiSelect: true, maxFiles: 50, filenamePattern: "^(\\d+)",
+                        compress: "150", cameraAllow: true, removeBg: false,
+                        bgColor: "blue-glow", autoBeautify: false, denoise: false, rotateControls: true,
+                        ai: false, autoRotate: false, isAvatar: false, isSign: false
+                    };
+                    this.rebuildPlayground();
+                },
+                resetPlayground() {
+                    this.pg = {
+                        autoCrop: "passport", unit: "px", cropWidth: 400, cropHeight: 400,
+                        maintainRatio: true, multiSelect: false, maxFiles: 10, filenamePattern: "",
+                        compress: "150", cameraAllow: true, removeBg: false,
+                        bgColor: "blue-glow", autoBeautify: false, denoise: false, rotateControls: true,
+                        ai: false, autoRotate: false, isAvatar: false, isSign: false
+                    };
+                    this.rebuildPlayground();
+                },
+                rebuildPlayground() {
+                    if (this.pgInstance) {
+                        this.pgInstance.destroy();
+                        this.pgInstance = null;
+                    }
+                    const mount = document.getElementById("pg-mount");
+                    mount.innerHTML = "";
+                    const dz = document.createElement("div");
+                    dz.className = "dropzone-area";
+                    dz.dataset.name = this.pg.multiSelect ? "playground_bulk[]" : "playground";
+                    dz.dataset.type = "image/*";
+                    dz.dataset.theme = this.theme;
+                    if (this.pg.multiSelect) {
+                        dz.dataset.multiple = "true";
+                        dz.dataset.maxFiles = String(this.pg.maxFiles || 10);
+                    }
+                    if (this.pg.filenamePattern) dz.dataset.filenamePattern = this.pg.filenamePattern;
+                    if (this.pg.unit) dz.dataset.unit = this.pg.unit;
+                    if (this.pg.autoCrop) dz.setAttribute("auto-crop", this.pg.autoCrop);
+                    if (this.pg.autoCrop === "custom") {
+                        dz.setAttribute("crop-width", this.pg.cropWidth || 400);
+                        dz.setAttribute("crop-height", this.pg.cropHeight || 400);
+                    }
+                    dz.setAttribute("maintain-ratio", String(this.pg.maintainRatio));
+                    if (this.pg.compress) dz.dataset.compress = this.pg.compress;
+                    if (this.pg.cameraAllow) dz.setAttribute("camera-allow", "true");
+                    if (this.pg.removeBg) {
+                        dz.dataset.removeBg = "true";
+                        dz.dataset.bgColor = this.pg.bgColor;
+                    }
+                    if (this.pg.autoBeautify) dz.dataset.autoBeautify = "true";
+                    if (this.pg.denoise) dz.dataset.denoise = "true";
+                    if (this.pg.rotateControls) dz.dataset.rotateControls = "true";
+                    if (this.pg.ai) dz.dataset.ai = "true";
+                    if (this.pg.autoRotate) dz.dataset.autoRotate = "true";
+                    if (this.pg.isAvatar) dz.dataset.isAvatar = "true";
+                    if (this.pg.isSign) dz.dataset.isSign = "true";
+                    mount.appendChild(dz);
+
+                    const trackedEvents = [
+                        "initializing", "ready", "processingstart", "processingcomplete", "aimodelloadstart", "aimodelloadcomplete",
+                        "autorotatecomplete", "denoisecomplete", "removebgcomplete", "beautifycomplete",
+                        "resizecomplete", "facedetect", "compresscomplete", "filematch", "select", "remove", "rotate", "error"
+                    ];
+                    trackedEvents.forEach((ev) => {
+                        dz.addEventListener("inputchooser:" + ev, (e) => this.addLog(ev, e.detail));
+                    });
+                    this.pgInstance = new InputChooser(dz);
+                },
+                copyText(text, event) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        const btn = event && event.currentTarget;
+                        if (!btn) return;
+                        const orig = btn.textContent;
+                        btn.textContent = "Copied!";
+                        setTimeout(() => { btn.textContent = orig; }, 1400);
+                    });
+                },
+                copyFromNext(event) {
+                    const btn = event.currentTarget;
+                    const code = btn.parentElement.querySelector("pre code");
+                    if (code) this.copyText(code.innerText, event);
+                }
+            };
+        }
     </script>
 </body>
 </html>

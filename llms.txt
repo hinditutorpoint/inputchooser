@@ -1,0 +1,44 @@
+# InputChooser v1.0.2
+
+> Lightweight, zero-dependency JavaScript drag & drop file upload plugin with previews, lightbox, camera capture, passport/signature auto-crop, math-expression KB compression, px/mm/cm units, DataTransfer form sync, XHR batch upload, and lazy AI face/background tools (TensorFlow.js BlazeFace + MediaPipe SelfieSegmentation).
+
+## Key Files
+- [InputChooser.js](https://github.com/hinditutorpoint/inputchooser/blob/main/InputChooser.js): Full plugin source (UMD + CommonJS + Browser global)
+- [InputChooser.min.js](https://github.com/hinditutorpoint/inputchooser/blob/main/InputChooser.min.js): Minified production build
+- [README.md](https://github.com/hinditutorpoint/inputchooser/blob/main/README.md): Quickstart, HTML attributes, JS options, callbacks, and programmatic API
+- [index.html](https://hinditutorpoint/inputchooser/blob/main/index.html): Interactive documentation, live playground, and event monitor
+- [SECURITY.md](https://github.com/hinditutorpoint/inputchooser/blob/main/SECURITY.md): Security policy and vulnerability reporting
+
+## Quick Usage
+```html
+<div class="dropzone-area"
+    data-name="passport_photo"
+    data-type="image/*"
+    data-unit="mm"
+    auto-crop="passport"
+    crop-width="35"
+    crop-height="45"
+    data-compress="150"
+    camera-allow="true"
+    data-ai="true">
+</div>
+<script src="https://cdn.jsdelivr.net/gh/hinditutorpoint/inputchooser@v1.0.2/InputChooser.min.js"></script>
+<script>new InputChooser(".dropzone-area");</script>
+```
+
+## Core Attributes
+- `data-name`, `data-size` (KB), `data-type` (MIME/ext), `data-multiple`, `data-max-files`
+- `data-unit` (`px|mm|cm`, default `px`), `data-dpi` (default `300`), `data-width`, `data-height`, `data-min-width`, `data-min-height`, `data-aspect-ratio`
+- `auto-crop` (`passport|signature|ticket|custom`), `crop-width`, `crop-height`, `maintain-ratio` (`true|false`)
+- `data-compress` (KB number or safe math expression like `100*10+24`)
+- `camera-allow` (`true`), `camera-facing` (`environment|user`)
+- `data-remove-bg` (`true`), `data-bg-color` (`transparent|#ffffff|blue-glow`), `data-auto-beautify`, `data-denoise`, `data-rotate-controls`
+- `data-ai`, `data-ai-face`, `data-ai-bg`, `data-auto-rotate`
+- `data-is-avatar`, `data-is-sign`, `data-filename-pattern`, `data-upload-url`, `data-auto-upload`, `data-upload-batch-size`, `data-prevent-save` (`true|false`, default `true`), `data-theme` (`light|dark|auto`)
+
+## Core Events (`inputchooser:*`)
+`initializing`, `ready`, `processingstart`, `processingcomplete`, `aimodelloadstart`, `aimodelloadcomplete`, `autorotatestart`, `autorotatecomplete`, `denoisestart`, `denoisecomplete`, `removebgstart`, `removebgcomplete`, `beautifystart`, `beautifycomplete`, `resizestart`, `resizecomplete`, `facedetect`, `compressstart`, `compresscomplete`, `filematch`, `select`, `remove`, `rotate`, `uploadstart`, `progress`, `batchprogress`, `uploaded`, `uploaderror`, `clear`, `error`
+
+## Author & License
+- Author: Rajesh Kumar Dhuriya (hinditutorpoint@gmail.com)
+- License: MIT

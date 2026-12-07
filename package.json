@@ -1,0 +1,50 @@
+{
+  "name": "inputchooser",
+  "version": "1.0.2",
+  "description": "Lightweight, zero-dependency drag & drop file upload plugin with previews, auto-crop, compression, camera capture, and lazy AI face/BG tools.",
+  "main": "InputChooser.js",
+  "files": [
+    "InputChooser.js",
+    "InputChooser.min.js",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/inputchooser.test.js",
+    "lint": "eslint InputChooser.js tests/inputchooser.test.js",
+    "check": "node --check InputChooser.js",
+    "build": "terser InputChooser.js -c -m -o InputChooser.min.js --comments \"/^!/\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hinditutorpoint/inputchooser.git"
+  },
+  "keywords": [
+    "file-upload",
+    "drag-and-drop",
+    "dropzone",
+    "image-compression",
+    "image-cropper",
+    "auto-crop",
+    "passport-photo",
+    "signature-detection",
+    "camera-capture",
+    "face-detection",
+    "background-removal",
+    "blazeface",
+    "mediapipe",
+    "vanilla-js",
+    "zero-dependency"
+  ],
+  "author": "Rajesh Kumar Dhuriya <hinditutorpoint@gmail.com>",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/hinditutorpoint/inputchooser/issues"
+  },
+  "homepage": "https://github.com/hinditutorpoint/inputchooser#readme",
+  "devDependencies": {
+    "eslint": "9.39.1",
+    "terser": "5.51.4"
+  }
+}

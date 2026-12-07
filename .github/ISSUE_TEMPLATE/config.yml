@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security Vulnerability
+    url: https://github.com/hinditutorpoint/inputchooser/security/policy
+    about: Please report security issues privately via our Security Policy instead of public issues.
+  - name: Documentation & Examples
+    url: https://github.com/hinditutorpoint/inputchooser#readme
+    about: Check the README for configuration attributes, callbacks, and examples.

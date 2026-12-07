@@ -1,0 +1,55 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in InputChooser
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please fill out the details below so we can reproduce and fix it quickly.
+  - type: input
+    id: version
+    attributes:
+      label: InputChooser Version
+      description: Which version of InputChooser are you using?
+      placeholder: "e.g. v1.0.2"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the Bug
+      description: A clear and concise description of what the bug is.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: HTML/JS snippet or steps to reproduce the behavior.
+      placeholder: |
+        1. Initialize InputChooser with...
+        2. Drop or select a file...
+        3. See error...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser & OS
+      description: e.g. Chrome 130 on Windows 11, Safari 18 on iOS
+      placeholder: "Chrome / Windows 11"
+    validations:
+      required: false
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / Console Errors
+      description: Paste any console errors or drag-and-drop screenshots here.
