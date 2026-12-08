@@ -1,0 +1,62 @@
+{
+  "id": "./",
+  "name": "InputChooser — Smart File Upload & AI Cropper",
+  "short_name": "InputChooser",
+  "description": "Lightweight, zero-dependency drag & drop file upload plugin with previews, passport/signature auto-crop, math KB compression, camera capture, and lazy AI face & background removal.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#3b82f6",
+  "categories": ["developer", "utilities", "productivity"],
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Live Playground",
+      "short_name": "Playground",
+      "description": "Test auto-crop, compression, and AI tools",
+      "url": "./#playground",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Live Demos",
+      "short_name": "Demos",
+      "description": "Explore passport, signature, and bulk presets",
+      "url": "./#examples",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Attributes Reference",
+      "short_name": "Attributes",
+      "description": "Browse all InputChooser HTML attributes",
+      "url": "./#attributes",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

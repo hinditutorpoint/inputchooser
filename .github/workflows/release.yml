@@ -16,8 +16,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - run: npm install --no-audit --no-fund
       - run: npm run check
+      - run: npm run lint
       - run: npm test
+      - run: npm run build
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:

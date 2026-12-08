@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="InputChooser Maskable Logo">
+  <defs>
+    <linearGradient id="icm-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="55%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="icm-card" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.94"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed background for Android adaptive maskable icon -->
+  <rect x="0" y="0" width="512" height="512" fill="url(#icm-bg)"/>
+
+  <!-- Artwork scaled within 72% safe zone -->
+  <g transform="translate(256 256) scale(0.72) translate(-256 -256)">
+    <g fill="none" stroke="#ffffff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" opacity="0.94">
+      <path d="M108 168 L108 118 Q108 108 118 108 L168 108"/>
+      <path d="M344 108 L394 108 Q404 108 404 118 L404 168"/>
+      <path d="M108 344 L108 394 Q108 404 118 404 L168 404"/>
+      <path d="M344 404 L394 404 Q404 404 404 394 L404 344"/>
+    </g>
+
+    <path d="M174 156 H292 L348 212 V344 A20 20 0 0 1 328 364 H174 A20 20 0 0 1 154 344 V176 A20 20 0 0 1 174 156 Z" fill="url(#icm-card)"/>
+    <path d="M292 156 V202 A10 10 0 0 0 302 212 H348 Z" fill="#93c5fd" opacity="0.85"/>
+
+    <g fill="none" stroke="#1d4ed8" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="251" y1="316" x2="251" y2="224"/>
+      <polyline points="208,262 251,218 294,262"/>
+    </g>
+
+    <path d="M372 132 L380 154 L402 162 L380 170 L372 192 L364 170 L342 162 L364 154 Z" fill="#fef08a"/>
+  </g>
+</svg>

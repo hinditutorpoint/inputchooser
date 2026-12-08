@@ -43,6 +43,16 @@
     "url": "https://github.com/hinditutorpoint/inputchooser/issues"
   },
   "homepage": "https://github.com/hinditutorpoint/inputchooser#readme",
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/hinditutorpoint"
+    },
+    {
+      "type": "buymeacoffee",
+      "url": "https://www.buymeacoffee.com/hinditutorpoint"
+    }
+  ],
   "devDependencies": {
     "eslint": "9.39.1",
     "terser": "5.51.4"

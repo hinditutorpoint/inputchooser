@@ -63,6 +63,8 @@
 
     const BS_CAMERA_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z"/><path d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 6.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"/></svg>`;
 
+    const BRAND_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 512 512" aria-hidden="true"><rect x="24" y="24" width="464" height="464" rx="108" fill="#3b82f6"/><path d="M350 24 H380 A108 108 0 0 1 488 132 V380 A108 108 0 0 1 380 488 H180 Z" fill="#10b981" opacity="0.55"/><g fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" opacity="0.94"><path d="M108 168 L108 118 Q108 108 118 108 L168 108"/><path d="M344 108 L394 108 Q404 108 404 118 L404 168"/><path d="M108 344 L108 394 Q108 404 118 404 L168 404"/><path d="M344 404 L394 404 Q404 404 404 394 L404 344"/></g><path d="M174 156 H292 L348 212 V344 A20 20 0 0 1 328 364 H174 A20 20 0 0 1 154 344 V176 A20 20 0 0 1 174 156 Z" fill="#ffffff"/><path d="M292 156 V202 A10 10 0 0 0 302 212 H348 Z" fill="#93c5fd"/><g fill="none" stroke="#1d4ed8" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"><line x1="251" y1="316" x2="251" y2="224"/><polyline points="208,262 251,218 294,262"/></g><path d="M372 132 L380 154 L402 162 L380 170 L372 192 L364 170 L342 162 L364 154 Z" fill="#fde047"/></svg>`;
+
     class InputChooser {
         /**
          * @param {string|HTMLElement|NodeList|Array} selector
@@ -237,6 +239,30 @@
                     border-color: var(--ic-primary);
                     background-color: var(--ic-bg-drag);
                     box-shadow: 0 0 0 4px var(--ic-primary-ring);
+                }
+                .dropzone-area .ic-brand-mark {
+                    position: absolute !important;
+                    top: 0.5rem !important;
+                    right: 0.55rem !important;
+                    width: 20px !important;
+                    height: 20px !important;
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    opacity: 0.32 !important;
+                    transition: opacity 0.2s ease !important;
+                    visibility: visible !important;
+                    pointer-events: none !important;
+                    user-select: none !important;
+                    z-index: 2 !important;
+                }
+                .dropzone-area:hover .ic-brand-mark {
+                    opacity: 1 !important;
+                }
+                .dropzone-area .ic-brand-mark svg {
+                    width: 100% !important;
+                    height: 100% !important;
+                    display: block !important;
                 }
                 .dropzone-area .dropzone-content {
                     display: flex;
@@ -1103,6 +1129,7 @@
                     uploadStatus
                 };
                 this._state.set(dropzone, state);
+                this._ensureBrandMark(dropzone);
 
                 const onClick = (e) => {
                     if (
@@ -3682,6 +3709,90 @@
                     this._emit(dz, "inputchooser:uploaderror", { error: err }, this.options.onUploadError);
                     throw err;
                 });
+        }
+
+        _applyBrandMarkStyles(el, isHovered = false) {
+            el.className = "ic-brand-mark";
+            el.removeAttribute("hidden");
+            el.setAttribute("aria-hidden", "true");
+            el.setAttribute("title", "Powered by InputChooser");
+            const props = {
+                position: "absolute",
+                top: "0.5rem",
+                right: "0.55rem",
+                width: "20px",
+                height: "20px",
+                display: "inline-flex",
+                "align-items": "center",
+                "justify-content": "center",
+                opacity: isHovered ? "1" : "0.32",
+                transition: "opacity 0.2s ease",
+                visibility: "visible",
+                "pointer-events": "none",
+                "user-select": "none",
+                "z-index": "2"
+            };
+            Object.entries(props).forEach(([k, v]) => el.style.setProperty(k, v, "important"));
+            if (!el.querySelector("svg")) {
+                el.innerHTML = BRAND_LOGO_SVG;
+            }
+        }
+
+        _ensureBrandMark(dropzone) {
+            if (!dropzone) return;
+            let mark = dropzone.querySelector(":scope > .ic-brand-mark");
+            if (!mark) {
+                mark = document.createElement("span");
+                dropzone.appendChild(mark);
+            }
+            let isHovered = false;
+            this._applyBrandMarkStyles(mark, isHovered);
+
+            const onEnter = () => {
+                isHovered = true;
+                mark.style.setProperty("opacity", "1", "important");
+            };
+            const onLeave = () => {
+                isHovered = false;
+                mark.style.setProperty("opacity", "0.32", "important");
+            };
+            dropzone.addEventListener("mouseenter", onEnter);
+            dropzone.addEventListener("mouseleave", onLeave);
+            this._cleanupFns.push(() => {
+                dropzone.removeEventListener("mouseenter", onEnter);
+                dropzone.removeEventListener("mouseleave", onLeave);
+            });
+
+            const MutationObs = typeof globalThis !== "undefined" ? globalThis.MutationObserver : undefined;
+            if (typeof MutationObs !== "function" || dropzone._icBrandObserver) return;
+            let restoring = false;
+            const observer = new MutationObs(() => {
+                if (restoring) return;
+                const expectedOpacity = isHovered ? 1 : 0.32;
+                const current = dropzone.querySelector(":scope > .ic-brand-mark");
+                if (!current || current !== mark || current.hasAttribute("hidden") || current.style.display === "none" || current.style.visibility === "hidden" || parseFloat(current.style.opacity) !== expectedOpacity || !current.querySelector("svg")) {
+                    restoring = true;
+                    try {
+                        if (!current || !dropzone.contains(mark)) {
+                            dropzone.appendChild(mark);
+                        }
+                        this._applyBrandMarkStyles(mark, isHovered);
+                    } finally {
+                        restoring = false;
+                    }
+                }
+            });
+            observer.observe(dropzone, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ["style", "class", "hidden"]
+            });
+            dropzone._icBrandObserver = observer;
+            this._cleanupFns.push(() => {
+                observer.disconnect();
+                delete dropzone._icBrandObserver;
+            });
         }
 
         destroy() {

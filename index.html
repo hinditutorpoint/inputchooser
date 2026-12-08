@@ -12,6 +12,15 @@
     <meta name="author" content="Rajesh Kumar Dhuriya">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <meta name="theme-color" content="#3b82f6">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="InputChooser">
+    <meta name="application-name" content="InputChooser">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
     <link rel="canonical" href="https://hinditutorpoint.github.io/inputchooser/">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="en_US">
@@ -176,12 +185,15 @@
     <nav class="navbar navbar-expand-lg sticky-top bg-body-tertiary border-bottom py-2">
         <div class="container">
             <a class="navbar-brand fw-bold d-flex align-items-center gap-2 fs-6" href="#">
-                <i class="bi bi-cloud-arrow-up-fill text-primary fs-5"></i>
+                <img src="icons/icon.svg" alt="InputChooser logo" width="28" height="28" class="rounded-2 flex-shrink-0">
                 <span>InputChooser</span>
-                <span class="badge text-bg-primary">v1.0.2</span>
             </a>
 
             <div class="d-flex align-items-center gap-2 order-lg-3">
+                <button type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" x-show="installPrompt"
+                    x-cloak @click="installApp()" title="Install InputChooser App">
+                    <i class="bi bi-app-indicator"></i> <span class="d-none d-sm-inline">Install App</span>
+                </button>
                 <a href="https://github.com/hinditutorpoint/inputchooser" target="_blank" rel="noopener"
                     class="btn btn-sm btn-outline-secondary d-none d-sm-inline-flex align-items-center gap-1"
                     title="Star on GitHub">
@@ -212,13 +224,29 @@
 
             <div class="collapse navbar-collapse order-lg-2" id="mainNav">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0 small fw-semibold">
-                    <li class="nav-item"><a class="nav-link" href="#benefits">Why Use</a></li>
                     <li class="nav-item"><a class="nav-link" href="#playground">Playground</a></li>
                     <li class="nav-item"><a class="nav-link" href="#examples">Live Demos</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#attributes">Attributes</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#events">Events &amp; API</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#solutions">Problems &amp; Solutions</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#support">Support</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Docs
+                        </a>
+                        <ul class="dropdown-menu shadow-sm small">
+                            <li><a class="dropdown-item" href="#benefits"><i class="bi bi-stars text-primary me-1"></i> Why Use</a></li>
+                            <li><a class="dropdown-item" href="#install"><i class="bi bi-download text-primary me-1"></i> Quick Install</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#attributes"><i class="bi bi-sliders text-primary me-1"></i> Attributes</a></li>
+                            <li><a class="dropdown-item" href="#events"><i class="bi bi-lightning-charge text-primary me-1"></i> Events &amp; API</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Resources
+                        </a>
+                        <ul class="dropdown-menu shadow-sm small">
+                            <li><a class="dropdown-item" href="#solutions"><i class="bi bi-wrench-adjustable text-success me-1"></i> Problems &amp; Solutions</a></li>
+                            <li><a class="dropdown-item" href="#support"><i class="bi bi-life-preserver text-info me-1"></i> Support</a></li>
+                        </ul>
+                    </li>
                 </ul>
             </div>
             </div>
@@ -990,6 +1018,7 @@ chooser.destroy();</code></pre>
                 return {
                     theme: localStorage.getItem("ic-doc-theme") || "light",
                     showTop: false,
+                    installPrompt: null,
                     activeDemo: "passport",
                     attrSearch: "",
                     eventSearch: "",
@@ -1107,12 +1136,31 @@ chooser.destroy();</code></pre>
                         window.addEventListener("scroll", () => {
                             this.showTop = window.scrollY > 280;
                         });
+                        window.addEventListener("beforeinstallprompt", (e) => {
+                            e.preventDefault();
+                            this.installPrompt = e;
+                        });
+                        window.addEventListener("appinstalled", () => {
+                            this.installPrompt = null;
+                        });
+                        if ("serviceWorker" in navigator) {
+                            navigator.serviceWorker.register("./sw.js").catch(() => { });
+                        }
                         document.querySelectorAll('pre code[class*="language-"]:not([x-text])').forEach((el) => {
                             if (!el.dataset.highlighted) hljs.highlightElement(el);
                         });
                         new InputChooser(".demo-dz");
                         this.rebuildPlayground();
                         this.fetchRepoStats();
+                    },
+                    async installApp() {
+                        if (!this.installPrompt) return;
+                        this.installPrompt.prompt();
+                        try {
+                            await this.installPrompt.userChoice;
+                        } finally {
+                            this.installPrompt = null;
+                        }
                     },
                     formatCount(n) {
                         if (!Number.isFinite(n) || n < 0) return "0";
