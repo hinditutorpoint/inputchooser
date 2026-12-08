@@ -1652,7 +1652,7 @@
                         await this._loadScriptOnce("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js");
                     }
                     if (!window.blazeface) {
-                        await this._loadScriptOnce("https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.1.0/dist/blazeface.min.js");
+                        await this._loadScriptOnce("https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.1.0/dist/blazeface.min.umd.js");
                     }
                     InputChooser._blazeFaceModel = await window.blazeface.load();
                     if (dropzone) {
@@ -1696,12 +1696,12 @@
                 try {
                     if (!window.SelfieSegmentation) {
                         await this._loadScriptOnce(
-                            "https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.10.14/selfie_segmentation.js"
+                            "https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/selfie_segmentation.js"
                         );
                     }
                     const model = new window.SelfieSegmentation({
                         locateFile: (file) =>
-                            `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.10.14/${file}`
+                            `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/${file}`
                     });
                     model.setOptions({ modelSelection: 1 });
                     InputChooser._segmentationModel = model;
@@ -2038,17 +2038,17 @@
             ctx.putImageData(imageData, 0, 0);
         }
 
-        async _removeBackgroundImage(file, bgColor = "transparent", config = {}, dropzone = null) {
+        async _removeBackgroundImage(file, bgColor = "transparent", _config = {}, dropzone = null) {
             const img = await this._loadImage(file);
             const w = img.naturalWidth;
             const h = img.naturalHeight;
             if (!w || !h) return file;
 
-            if (config.ai || config.aiBg || window.SelfieSegmentation) {
-                const segModel = await this._getSelfieSegmentationModel(dropzone);
-                if (segModel) {
-                    try {
-                        const aiResult = await new Promise((resolve) => {
+            const segModel = await this._getSelfieSegmentationModel(dropzone);
+            if (segModel) {
+                try {
+                    const runSeg = () =>
+                        new Promise((resolve) => {
                             let settled = false;
                             const finish = (val) => {
                                 if (!settled) {
@@ -2056,8 +2056,13 @@
                                     resolve(val);
                                 }
                             };
+                            const timer = globalThis.setTimeout(() => finish(null), 15000);
                             segModel.onResults((results) => {
+                                globalThis.clearTimeout(timer);
                                 try {
+                                    if (!results || !results.segmentationMask) {
+                                        return finish(null);
+                                    }
                                     const outCanvas = document.createElement("canvas");
                                     outCanvas.width = w;
                                     outCanvas.height = h;
@@ -2069,22 +2074,45 @@
                                     maskCanvas.width = w;
                                     maskCanvas.height = h;
                                     const mctx = maskCanvas.getContext("2d", { willReadFrequently: true });
-                                    const blurPx = Math.max(1, Math.round(w * 0.002));
+                                    const blurPx = Math.max(1, Math.round(Math.min(w, h) * 0.0025));
                                     mctx.filter = `blur(${blurPx}px)`;
                                     mctx.drawImage(results.segmentationMask, 0, 0, w, h);
                                     mctx.filter = "none";
 
-                                    // Tighten mask alpha slightly inward so background halo is not pulled in
                                     const mData = mctx.getImageData(0, 0, w, h);
                                     const md = mData.data;
-                                    for (let i = 0; i < md.length; i += 4) {
-                                        const a = md[i + 3];
-                                        if (a < 110) {
-                                            md[i + 3] = 0;
-                                        } else if (a < 235) {
-                                            const t = (a - 110) / (235 - 110);
-                                            md[i + 3] = Math.round(255 * (t * t * (3 - 2 * t)));
+                                    // Detect whether MediaPipe mask uses alpha channel or RGB luminance
+                                    let minAlpha = 255;
+                                    for (let i = 3; i < md.length; i += 16) {
+                                        if (md[i] < minAlpha) {
+                                            minAlpha = md[i];
+                                            break;
                                         }
+                                    }
+                                    const useAlpha = minAlpha < 250;
+
+                                    let fgPixels = 0;
+                                    const totalPixels = w * h;
+                                    for (let i = 0; i < md.length; i += 4) {
+                                        const raw = useAlpha ? md[i + 3] : md[i];
+                                        let alpha;
+                                        if (raw < 95) {
+                                            alpha = 0;
+                                        } else if (raw < 225) {
+                                            const t = (raw - 95) / (225 - 95);
+                                            alpha = Math.round(255 * (t * t * (3 - 2 * t)));
+                                        } else {
+                                            alpha = 255;
+                                        }
+                                        if (alpha > 128) fgPixels++;
+                                        md[i] = 255;
+                                        md[i + 1] = 255;
+                                        md[i + 2] = 255;
+                                        md[i + 3] = alpha;
+                                    }
+                                    // Guard against empty or inverted mask
+                                    if (fgPixels < totalPixels * 0.02) {
+                                        return finish(null);
                                     }
                                     mctx.putImageData(mData, 0, 0);
 
@@ -2138,11 +2166,18 @@
                                     finish(null);
                                 }
                             });
-                            segModel.send({ image: img }).catch(() => finish(null));
+                            segModel.send({ image: img }).catch(() => {
+                                globalThis.clearTimeout(timer);
+                                finish(null);
+                            });
                         });
-                        if (aiResult) return aiResult;
-                    } catch (_) {}
-                }
+
+                    const prevQueue = InputChooser._segmentationQueue || Promise.resolve();
+                    const queued = prevQueue.then(runSeg, runSeg);
+                    InputChooser._segmentationQueue = queued.catch(() => null);
+                    const aiResult = await queued;
+                    if (aiResult) return aiResult;
+                } catch (_) {}
             }
 
             const canvas = document.createElement("canvas");
@@ -2154,37 +2189,38 @@
             const imageData = ctx.getImageData(0, 0, w, h);
             const { data } = imageData;
 
-            // Sample border pixels to handle both uniform and soft-gradient backgrounds
+            // Sample top & upper-side border pixels (avoid bottom corners where shoulders/clothes sit)
             const sampleCoords = [
                 [0, 0],
                 [w - 1, 0],
-                [0, h - 1],
-                [w - 1, h - 1],
                 [Math.floor(w / 2), 0],
                 [Math.floor(w / 4), 0],
                 [Math.floor((w * 3) / 4), 0],
-                [0, Math.floor(h / 2)],
-                [w - 1, Math.floor(h / 2)]
+                [0, Math.floor(h * 0.25)],
+                [w - 1, Math.floor(h * 0.25)],
+                [0, Math.floor(h * 0.45)],
+                [w - 1, Math.floor(h * 0.45)]
             ];
-            const palette = [];
-            let sumR = 0,
-                sumG = 0,
-                sumB = 0;
+            const samples = [];
             for (const [sx, sy] of sampleCoords) {
                 const idx = (sy * w + sx) * 4;
-                const r = data[idx],
-                    g = data[idx + 1],
-                    b = data[idx + 2];
-                palette.push([r, g, b]);
-                sumR += r;
-                sumG += g;
-                sumB += b;
+                samples.push([data[idx], data[idx + 1], data[idx + 2]]);
             }
-            const bgR = sumR / palette.length;
-            const bgG = sumG / palette.length;
-            const bgB = sumB / palette.length;
+            // Median background color so a single foreground edge pixel doesn't pollute the palette
+            const rs = samples.map((c) => c[0]).sort((a, b) => a - b);
+            const gs = samples.map((c) => c[1]).sort((a, b) => a - b);
+            const bs = samples.map((c) => c[2]).sort((a, b) => a - b);
+            const mid = Math.floor(samples.length / 2);
+            const bgR = rs[mid];
+            const bgG = gs[mid];
+            const bgB = bs[mid];
+            const palette = samples.filter(([r, g, b]) => {
+                const d = Math.hypot(r - bgR, g - bgG, b - bgB);
+                return d <= 45;
+            });
+            if (palette.length === 0) palette.push([bgR, bgG, bgB]);
 
-            // Edge flood-fill BFS using minimum distance to any border sample + local gradient continuity
+            // Safe edge flood-fill BFS without leaky gradient chaining
             const visited = new Uint8Array(w * h);
             const queue = new Int32Array(w * h);
             let head = 0,
@@ -2196,33 +2232,20 @@
                     b = data[idx + 2];
                 let minD = Infinity;
                 for (const [pr, pg, pb] of palette) {
-                    const dr = r - pr;
-                    const dg = g - pg;
-                    const db = b - pb;
-                    const d = Math.sqrt(dr * dr + dg * dg + db * db);
+                    const d = Math.hypot(r - pr, g - pg, b - pb);
                     if (d < minD) minD = d;
                 }
                 return minD;
             };
 
-            const hardThreshold = 50;
-            const softThreshold = 88;
+            const hardThreshold = 34;
+            const softThreshold = 58;
 
-            const enqueueIfBg = (x, y, parentIdx = -1) => {
+            const enqueueIfBg = (x, y) => {
                 const p = y * w + x;
                 if (visited[p]) return;
-                const idx = p * 4;
-                const dist = colorDist(idx);
-                let localOk = false;
-                if (parentIdx !== -1 && dist <= 115) {
-                    const dr = data[idx] - data[parentIdx];
-                    const dg = data[idx + 1] - data[parentIdx + 1];
-                    const db = data[idx + 2] - data[parentIdx + 2];
-                    if (Math.sqrt(dr * dr + dg * dg + db * db) <= 20) {
-                        localOk = true;
-                    }
-                }
-                if (dist <= softThreshold || localOk) {
+                const dist = colorDist(p * 4);
+                if (dist <= softThreshold) {
                     visited[p] = 1;
                     queue[tail++] = p;
                 }
@@ -2237,6 +2260,7 @@
                 enqueueIfBg(w - 1, y);
             }
 
+            let erasedCount = 0;
             while (head < tail) {
                 const p = queue[head++];
                 const idx = p * 4;
@@ -2244,19 +2268,23 @@
 
                 if (dist <= hardThreshold) {
                     data[idx + 3] = 0;
+                    erasedCount++;
                 } else if (dist <= softThreshold) {
                     const alphaFactor = (dist - hardThreshold) / (softThreshold - hardThreshold);
                     data[idx + 3] = Math.round(data[idx + 3] * Math.min(1, Math.max(0, alphaFactor)));
-                } else {
-                    data[idx + 3] = 0;
                 }
 
                 const x = p % w;
                 const y = (p - x) / w;
-                if (x > 0) enqueueIfBg(x - 1, y, idx);
-                if (x < w - 1) enqueueIfBg(x + 1, y, idx);
-                if (y > 0) enqueueIfBg(x, y - 1, idx);
-                if (y < h - 1) enqueueIfBg(x, y + 1, idx);
+                if (x > 0) enqueueIfBg(x - 1, y);
+                if (x < w - 1) enqueueIfBg(x + 1, y);
+                if (y > 0) enqueueIfBg(x, y - 1);
+                if (y < h - 1) enqueueIfBg(x, y + 1);
+            }
+
+            // Safety guard: if fallback erased > 85% of the image, abort cutout to avoid ruining complex photos
+            if (erasedCount > w * h * 0.85) {
+                return file;
             }
 
             ctx.putImageData(imageData, 0, 0);
