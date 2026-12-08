@@ -182,10 +182,10 @@
                     --ic-surface: #ffffff;
                     --ic-border: #d1d5db;
                     --ic-border-subtle: #e5e7eb;
-                    --ic-primary: #3b82f6;
-                    --ic-primary-ring: rgba(59, 130, 246, 0.2);
+                    --ic-primary: #1d4ed8;
+                    --ic-primary-ring: rgba(29, 78, 216, 0.25);
                     --ic-text: #1f2937;
-                    --ic-text-muted: #6b7280;
+                    --ic-text-muted: #4b5563;
                     --ic-danger: #ef4444;
                     --ic-danger-hover: #dc2626;
                     --ic-success: #10b981;
@@ -1008,7 +1008,7 @@
                 if (config.preventSave && !dropzone.hasAttribute("data-prevent-save")) {
                     dropzone.setAttribute("data-prevent-save", "true");
                 }
-                if (!dropzone.hasAttribute("role")) dropzone.setAttribute("role", "button");
+                if (!dropzone.hasAttribute("role")) dropzone.setAttribute("role", "region");
                 if (!dropzone.hasAttribute("tabindex")) dropzone.setAttribute("tabindex", "0");
                 if (!dropzone.hasAttribute("aria-label")) {
                     dropzone.setAttribute("aria-label", "File upload dropzone. Click or press Enter to browse files.");
@@ -1068,6 +1068,7 @@
                     input.type = "file";
                     input.classList.add("hidden-input");
                     input.name = inputName;
+                    input.setAttribute("aria-label", dropzone.getAttribute("aria-label") || "Choose files");
                     dropzone.appendChild(input);
                 }
                 input.multiple = Boolean(config.multiSelect);
