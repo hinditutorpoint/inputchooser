@@ -1,6 +1,6 @@
-# InputChooser v1.0.2 — JavaScript Drag & Drop File Upload, Auto-Crop, Compression & AI Photo Plugin
+# InputChooser — JavaScript Drag & Drop File Upload, Auto-Crop, Compression & AI Photo Plugin
 
-[![Version](https://img.shields.io/badge/version-v1.0.2-blue.svg)](https://github.com/hinditutorpoint/inputchooser)
+[![Version](https://img.shields.io/github/v/release/hinditutorpoint/inputchooser?label=version&color=blue)](https://github.com/hinditutorpoint/inputchooser/releases/latest)
 [![GitHub Stars](https://img.shields.io/github/stars/hinditutorpoint/inputchooser?style=flat&color=yellow)](https://github.com/hinditutorpoint/inputchooser/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/hinditutorpoint/inputchooser?style=flat&color=informational)](https://github.com/hinditutorpoint/inputchooser/network/members)
 [![jsDelivr Downloads](https://data.jsdelivr.com/v1/package/gh/hinditutorpoint/inputchooser/badge)](https://www.jsdelivr.com/package/gh/hinditutorpoint/inputchooser)
@@ -37,9 +37,9 @@
 <script src="path/to/InputChooser.min.js"></script>
 ```
 
-### Using CDN
+### Using CDN (Always Latest Release)
 ```html
-<script src="https://cdn.jsdelivr.net/gh/hinditutorpoint/inputchooser@v1.0.2/InputChooser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/hinditutorpoint/inputchooser@latest/InputChooser.min.js"></script>
 ```
 
 ## 🚀 Usage
